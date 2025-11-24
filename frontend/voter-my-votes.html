@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Votes - VoteSecure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --primary-red: #dc2626;
+            --dark-navy: #0f172a;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--light-gray);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-red), #ef4444);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-navy);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--dark-navy);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            background: var(--light-gray);
+            color: var(--primary-red);
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.5rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 100px auto 2rem;
+            padding: 0 2rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #b91c1c 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            color: white;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Stats Section */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--dark-navy);
+            display: block;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        /* Votes Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            font-weight: 900;
+        }
+
+        .votes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .vote-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .vote-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .vote-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .vote-election {
+            flex: 1;
+        }
+
+        .election-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .election-location {
+            color: #64748b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vote-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vote-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .candidate-section {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.8rem;
+        }
+
+        .candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .candidate-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-blue), #3b82f6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .candidate-details h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            margin-bottom: 0.3rem;
+        }
+
+        .candidate-party {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .vote-meta {
+            background: #dbeafe;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .meta-icon {
+            font-size: 1.3rem;
+        }
+
+        .meta-text {
+            flex: 1;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            font-weight: 700;
+            color: var(--dark-navy);
+            font-size: 0.95rem;
+        }
+
+        .vote-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vote-id {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+
+        .btn-view-results {
+            padding: 0.7rem 1.8rem;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view-results:hover {
+            background: var(--dark-navy);
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-browse {
+            padding: 1rem 2.5rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1rem;
+        }
+
+        .btn-browse:hover {
+            background: #b91c1c;
+            transform: translateY(-3px);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .vote-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .vote-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .vote-footer {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">🗳️</div>
+                <div class="logo-text">VOTESECURE</div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="voter-dashboard.html">Dashboard</a></li>
+                <li><a href="voter-elections.html">Elections</a></li>
+                <li><a href="voter-my-votes.html" class="active">My Votes</a></li>
+                <li><a href="voter-profile.html">Profile</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <h1>📝 My Voting History</h1>
+                <p>View all elections you've participated in and track your democratic contributions.</p>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <span class="stat-number" id="totalVotes">0</span>
+                <div class="stat-label">Total Votes Cast</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🗳️</div>
+                <span class="stat-number" id="activeElections">0</span>
+                <div class="stat-label">Active Elections</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <span class="stat-number" id="completedElections">0</span>
+                <div class="stat-label">Completed Elections</div>
+            </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="section-header">
+            <h2>Your Votes</h2>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingSection" class="loading">
+            <div class="spinner"></div>
+            <p>Loading your votes...</p>
+        </div>
+
+        <!-- Votes List -->
+        <div id="votesContainer" class="votes-list" style="display: none;">
+            <!-- Votes will be loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🗳️</div>
+            <h3>No Votes Yet</h3>
+            <p>You haven't cast any votes yet. Browse available elections and make your voice heard!</p>
+            <a href="voter-dashboard.html" class="btn-browse">Browse Elections</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/myapp';
+
+        // Check authentication
+        function checkAuth() {
+            const accessToken = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!accessToken || !user) {
+                window.location.href = 'login.html';
+                return null;
+            }
+
+            if (user.role !== 'Voter') {
+                window.location.href = 'admin-dashboard.html';
+                return null;
+            }
+
+            return { accessToken, user };
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Load votes
+        async function loadMyVotes() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/my-votes/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const votes = await response.json();
+                    updateStats(votes);
+                    displayVotes(votes);
+                } else {
+                    console.error('Failed to load votes');
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading votes:', error);
+                showEmptyState();
+            }
+        }
+
+        // Update statistics
+        function updateStats(votes) {
+            document.getElementById('totalVotes').textContent = votes.length;
+            
+            // Count elections by status (you'll need to fetch election details for this)
+            // For now, showing total votes
+            document.getElementById('activeElections').textContent = votes.length;
+            document.getElementById('completedElections').textContent = '0';
+        }
+
+        // Display votes
+        function displayVotes(votes) {
+            const container = document.getElementById('votesContainer');
+            const loadingSection = document.getElementById('loadingSection');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingSection.style.display = 'none';
+
+            if (votes.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            container.innerHTML = votes.map(vote => {
+                const votedDate = new Date(vote.voted_at);
+                const formattedDate = votedDate.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                const formattedTime = votedDate.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                const candidateInitial = vote.candidate_name.charAt(0).toUpperCase();
+
+                return `
+                    <div class="vote-card">
+                        <div class="vote-header">
+                            <div class="vote-election">
+                                <h2 class="election-title">${vote.election_title}</h2>
+                                <div class="election-location">📍 Location Verified</div>
+                            </div>
+                            <div class="vote-badge">
+                                ✓ Vote Confirmed
+                            </div>
+                        </div>
+
+                        <div class="vote-body">
+                            <div class="candidate-section">
+                                <div class="section-label">You Voted For</div>
+                                <div class="candidate-info">
+                                    <div class="candidate-avatar">${candidateInitial}</div>
+                                    <div class="candidate-details">
+                                        <h3>${vote.candidate_name}</h3>
+                                        <div class="candidate-party">Candidate ID: ${vote.candidate}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="vote-meta">
+                                <div class="section-label">Vote Details</div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">📅</span>
+                                    <div class="meta-text">
+                                        <div class="meta-label">Date</div>
+                                        <div class="meta-value">${formattedDate}</div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">⏰</span>
+                                    <div class="meta-text">
+                                        <div class="meta-label">Time</div>
+                                        <div class="meta-value">${formattedTime}</div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">🗳️</span>
+                                    <div class="meta-text">
+                                        <div class="meta-label">Status</div>
+                                        <div class="meta-value">Recorded</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vote-footer">
+                            <div class="vote-id">Vote ID: #${vote.id}</div>
+                            <a href="voter-results.html?id=${vote.election}" class="btn-view-results">
+                                View Results
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('votesContainer').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMyVotes();
+        });
+    </script>
+</body>
+</html>

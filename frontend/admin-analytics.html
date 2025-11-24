@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - VoteSecure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #1e3a8a; --primary-red: #dc2626; --dark-navy: #0f172a; --light-gray: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--light-gray); display: flex; }
+        .sidebar { width: 280px; background: var(--dark-navy); min-height: 100vh; position: fixed; color: white; }
+        .sidebar-header { padding: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 50px; height: 50px; background: var(--primary-red); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+        .logo-text { font-size: 1.5rem; font-weight: 900; }
+        .menu-item { padding: 1rem 2rem; display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, 0.7); text-decoration: none; transition: all 0.3s; }
+        .menu-item.active { background: rgba(255, 255, 255, 0.1); color: white; border-left: 4px solid var(--primary-red); }
+        .main-content { margin-left: 280px; flex: 1; }
+        .top-bar { background: white; padding: 1.5rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .top-bar h1 { font-size: 1.8rem; color: var(--dark-navy); font-weight: 900; }
+        .container { padding: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem; }
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .stat-number { font-size: 2.5rem; font-weight: 900; color: var(--dark-navy); display: block; margin-bottom: 0.3rem; }
+        .stat-label { color: #64748b; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; }
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .chart-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .chart-title { font-size: 1.3rem; color: var(--dark-navy); font-weight: 900; margin-bottom: 1.5rem; }
+        .bar { background: var(--light-gray); height: 40px; border-radius: 8px; margin-bottom: 1rem; position: relative; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary-blue), #3b82f6); border-radius: 8px; display: flex; align-items: center; padding: 0 1rem; color: white; font-weight: 700; transition: width 1s ease; }
+        .bar-label { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--dark-navy); z-index: 2; }
+        .location-item { padding: 1rem; background: var(--light-gray); border-radius: 10px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .location-name { font-weight: 700; color: var(--dark-navy); }
+        .location-count { font-size: 1.5rem; font-weight: 900; color: var(--primary-blue); }
+        .table-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: var(--dark-navy); color: white; }
+        th { padding: 1rem; text-align: left; font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f5f9; }
+        .party-badge { display: inline-block; padding: 0.4rem 1rem; background: var(--light-gray); border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
+        @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .charts-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><div class="logo"><div class="logo-icon">🗳️</div><div class="logo-text">VOTESECURE</div></div></div>
+        <nav>
+            <a href="admin-dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="admin-elections.html" class="menu-item">🗳️ Elections</a>
+            <a href="admin-candidates.html" class="menu-item">👥 Candidates</a>
+            <a href="admin-users.html" class="menu-item">👤 Users</a>
+            <a href="admin-analytics.html" class="menu-item active">📈 Analytics</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar"><h1>📈 Analytics & Reports</h1></div>
+        
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">🗳️</div><span class="stat-number" id="totalElections">0</span><div class="stat-label">Total Elections</div></div>
+                <div class="stat-card"><div class="stat-icon">✅</div><span class="stat-number" id="totalVotes">0</span><div class="stat-label">Total Votes</div></div>
+                <div class="stat-card"><div class="stat-icon">👥</div><span class="stat-number" id="totalCandidates">0</span><div class="stat-label">Total Candidates</div></div>
+                <div class="stat-card"><div class="stat-icon">👤</div><span class="stat-number" id="totalVoters">0</span><div class="stat-label">Total Voters</div></div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">📊 Elections by Status</h3>
+                    <div id="statusChart"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">📍 Votes by Location</h3>
+                    <div id="locationChart"></div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <h3 class="chart-title">🏛️ Top Parties Performance</h3>
+                <table>
+                    <thead><tr><th>Party</th><th>Candidates</th><th>Total Votes</th><th>Elections</th></tr></thead>
+                    <tbody id="partyTable"><tr><td colspan="4" style="text-align: center; color: #64748b;">Loading data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/myapp';
+
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!token || !user || user.role !== 'Admin') {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return { token };
+        }
+
+        async function loadAnalytics() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const [electionsRes, candidatesRes, usersRes] = await Promise.all([
+                    fetch(`${API_BASE_URL}/admin/elections/`, { headers: { 'Authorization': `Bearer ${auth.token}` } }),
+                    fetch(`${API_BASE_URL}/admin/candidates/`, { headers: { 'Authorization': `Bearer ${auth.token}` } }),
+                    fetch(`${API_BASE_URL}/admin/users/`, { headers: { 'Authorization': `Bearer ${auth.token}` } })
+                ]);
+
+                const elections = await electionsRes.json();
+                const candidates = await candidatesRes.json();
+                const users = await usersRes.json();
+
+                displayStats(elections, candidates, users);
+                displayCharts(elections, candidates);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function displayStats(elections, candidates, users) {
+            document.getElementById('totalElections').textContent = elections.length;
+            const totalVotes = elections.reduce((sum, e) => sum + (e.total_votes || 0), 0);
+            document.getElementById('totalVotes').textContent = totalVotes;
+            document.getElementById('totalCandidates').textContent = candidates.length;
+            const voters = users.filter(u => u.role === 'Voter');
+            document.getElementById('totalVoters').textContent = voters.length;
+        }
+
+        function displayCharts(elections, candidates) {
+            // Status Chart
+            const statusCounts = { ongoing: 0, upcoming: 0, completed: 0 };
+            elections.forEach(e => statusCounts[e.status]++);
+            
+            const maxStatus = Math.max(...Object.values(statusCounts));
+            document.getElementById('statusChart').innerHTML = `
+                <div class="bar"><span class="bar-label">Ongoing</span><div class="bar-fill" style="width: ${(statusCounts.ongoing / maxStatus * 100)}%">${statusCounts.ongoing}</div></div>
+                <div class="bar"><span class="bar-label">Upcoming</span><div class="bar-fill" style="width: ${(statusCounts.upcoming / maxStatus * 100)}%; background: linear-gradient(90deg, #10b981, #059669);">${statusCounts.upcoming}</div></div>
+                <div class="bar"><span class="bar-label">Completed</span><div class="bar-fill" style="width: ${(statusCounts.completed / maxStatus * 100)}%; background: linear-gradient(90deg, #64748b, #475569);">${statusCounts.completed}</div></div>
+            `;
+
+            // Location Chart
+            const locationVotes = {};
+            elections.forEach(e => {
+                locationVotes[e.location] = (locationVotes[e.location] || 0) + (e.total_votes || 0);
+            });
+
+            const topLocations = Object.entries(locationVotes).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            document.getElementById('locationChart').innerHTML = topLocations.map(([loc, votes]) => `
+                <div class="location-item"><span class="location-name">📍 ${loc}</span><span class="location-count">${votes}</span></div>
+            `).join('') || '<p style="color: #64748b;">No data available</p>';
+
+            // Party Performance
+            const partyData = {};
+            candidates.forEach(c => {
+                if (!partyData[c.party]) {
+                    partyData[c.party] = { candidates: 0, votes: 0, elections: new Set() };
+                }
+                partyData[c.party].candidates++;
+                partyData[c.party].votes += c.vote_count || 0;
+                partyData[c.party].elections.add(c.election);
+            });
+
+            const topParties = Object.entries(partyData).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
+            document.getElementById('partyTable').innerHTML = topParties.map(([party, data]) => `
+                <tr>
+                    <td><span class="party-badge">🏛️ ${party}</span></td>
+                    <td><strong>${data.candidates}</strong></td>
+                    <td><strong style="color: var(--primary-blue);">${data.votes}</strong></td>
+                    <td>${data.elections.size}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" style="text-align: center; color: #64748b;">No data available</td></tr>';
+        }
+
+        window.addEventListener('DOMContentLoaded', loadAnalytics);
+    </script>
+</body>
+</html>

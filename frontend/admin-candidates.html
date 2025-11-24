@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Candidates - VoteSecure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --primary-red: #dc2626;
+            --dark-navy: #0f172a;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--light-gray);
+            display: flex;
+        }
+
+        /* Sidebar - Same as previous */
+        .sidebar {
+            width: 280px;
+            background: var(--dark-navy);
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-red);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-section {
+            margin-bottom: 2rem;
+        }
+
+        .menu-title {
+            padding: 1rem 2rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .menu-item {
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+        }
+
+        .menu-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar h1 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            font-weight: 900;
+        }
+
+        .btn-logout {
+            padding: 0.7rem 1.5rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 2rem;
+        }
+
+        /* Header Section */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--dark-navy);
+            font-weight: 900;
+        }
+
+        .btn-create {
+            padding: 1rem 2rem;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-create:hover {
+            background: var(--dark-navy);
+            transform: translateY(-2px);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--dark-navy);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        /* Candidates Grid */
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .candidate-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .candidate-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%);
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .candidate-avatar {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            font-weight: 900;
+            margin: 0 auto 1rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .candidate-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .candidate-party {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .candidate-body {
+            padding: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-icon {
+            font-size: 1.2rem;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .info-value {
+            margin-left: auto;
+            font-weight: 700;
+            color: var(--dark-navy);
+        }
+
+        .vote-count {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .candidate-footer {
+            padding: 1rem 1.5rem;
+            background: var(--light-gray);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-edit {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: var(--dark-navy);
+        }
+
+        .btn-delete {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content h2 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .modal-content p {
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-modal-confirm {
+            flex: 1;
+            padding: 1rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            padding: 1rem;
+            background: var(--light-gray);
+            color: var(--dark-navy);
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">🗳️</div>
+                <div class="logo-text">VOTESECURE</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="menu-section">
+                <div class="menu-title">Main</div>
+                <a href="admin-dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Dashboard</span>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-title">Management</div>
+                <a href="admin-elections.html" class="menu-item">
+                    <span class="menu-icon">🗳️</span>
+                    <span class="menu-label">Elections</span>
+                </a>
+                <a href="admin-candidates.html" class="menu-item active">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-label">Candidates</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <span class="menu-icon">👤</span>
+                    <span class="menu-label">Users</span>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-title">Reports</div>
+                <a href="admin-analytics.html" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span class="menu-label">Analytics</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h1>Candidates Management</h1>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2 class="page-title">All Candidates</h2>
+                <a href="admin-create-candidate.html" class="btn-create">
+                    ➕ Add New Candidate
+                </a>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Election</label>
+                        <select class="filter-select" id="electionFilter" onchange="applyFilters()">
+                            <option value="">All Elections</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Search</label>
+                        <input type="text" class="filter-input" id="searchInput" placeholder="Search candidates..." oninput="applyFilters()">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Sort By</label>
+                        <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+                            <option value="votes">Most Votes</option>
+                            <option value="name">Name A-Z</option>
+                            <option value="party">Party</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingSection" class="loading">
+                <div class="spinner"></div>
+                <p>Loading candidates...</p>
+            </div>
+
+            <!-- Candidates Grid -->
+            <div id="candidatesGrid" class="candidates-grid" style="display: none;">
+                <!-- Candidates will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">👥</div>
+                <h3>No Candidates Found</h3>
+                <p>Start by adding candidates to your elections.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h2>Delete Candidate?</h2>
+            <p>Are you sure you want to delete "<strong id="deleteCandidateName"></strong>"? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button class="btn-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-modal-confirm" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/myapp';
+        let allCandidates = [];
+        let allElections = [];
+        let deleteCandidateId = null;
+
+        // Check authentication
+        function checkAuth() {
+            const accessToken = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!accessToken || !user) {
+                window.location.href = 'login.html';
+                return null;
+            }
+
+            if (user.role !== 'Admin') {
+                window.location.href = 'voter-dashboard.html';
+                return null;
+            }
+
+            return { accessToken, user };
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Load candidates
+        async function loadCandidates() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/candidates/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    allCandidates = await response.json();
+                    await loadElections();
+                    displayCandidates(allCandidates);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading candidates:', error);
+                showEmptyState();
+            }
+        }
+
+        // Load elections for filter
+        async function loadElections() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/elections/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    allElections = await response.json();
+                    populateElectionFilter();
+                }
+            } catch (error) {
+                console.error('Error loading elections:', error);
+            }
+        }
+
+        // Populate election filter
+        function populateElectionFilter() {
+            const electionFilter = document.getElementById('electionFilter');
+            
+            allElections.forEach(election => {
+                const option = document.createElement('option');
+                option.value = election.id;
+                option.textContent = election.title;
+                electionFilter.appendChild(option);
+            });
+        }
+
+        // Display candidates
+        function displayCandidates(candidates) {
+            const container = document.getElementById('candidatesGrid');
+            const loadingSection = document.getElementById('loadingSection');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingSection.style.display = 'none';
+
+            if (candidates.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            container.innerHTML = candidates.map(candidate => {
+                const initial = candidate.name.charAt(0).toUpperCase();
+                
+                return `
+                    <div class="candidate-card">
+                        <div class="candidate-header">
+                            <div class="candidate-avatar">${initial}</div>
+                            <div class="candidate-name">${candidate.name}</div>
+                            <div class="candidate-party">🏛️ ${candidate.party}</div>
+                        </div>
+                        
+                        <div class="candidate-body">
+                            <div class="info-row">
+                                <span class="info-icon">🗳️</span>
+                                <span class="info-label">Election</span>
+                                <span class="info-value" style="font-size: 0.85rem; max-width: 180px; text-align: right;">${candidate.election_title}</span>
+                            </div>
+                            
+                            <div class="info-row">
+                                <span class="info-icon">📍</span>
+                                <span class="info-label">Location</span>
+                                <span class="info-value">${candidate.election_location}</span>
+                            </div>
+                            
+                            <div class="info-row">
+                                <span class="info-icon">📊</span>
+                                <span class="info-label">Votes Received</span>
+                                <span class="vote-count">${candidate.vote_count}</span>
+                            </div>
+                            
+                            ${candidate.bio ? `
+                                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                                    <div style="font-size: 0.85rem; color: #64748b; line-height: 1.6;">
+                                        ${candidate.bio.substring(0, 100)}${candidate.bio.length > 100 ? '...' : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="candidate-footer">
+                            <a href="admin-edit-candidate.html?id=${candidate.id}" class="btn-action btn-edit">Edit</a>
+                            <button onclick="openDeleteModal(${candidate.id}, '${candidate.name}')" class="btn-action btn-delete">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const electionFilter = document.getElementById('electionFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const sortFilter = document.getElementById('sortFilter').value;
+
+            let filtered = [...allCandidates];
+
+            // Filter by election
+            if (electionFilter) {
+                filtered = filtered.filter(c => c.election == electionFilter);
+            }
+
+            // Filter by search
+            if (searchInput) {
+                filtered = filtered.filter(c => 
+                    c.name.toLowerCase().includes(searchInput) ||
+                    c.party.toLowerCase().includes(searchInput) ||
+                    c.election_title.toLowerCase().includes(searchInput)
+                );
+            }
+
+            // Sort
+            if (sortFilter === 'votes') {
+                filtered.sort((a, b) => b.vote_count - a.vote_count);
+            } else if (sortFilter === 'name') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortFilter === 'party') {
+                filtered.sort((a, b) => a.party.localeCompare(b.party));
+            }
+
+            displayCandidates(filtered);
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('candidatesGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        // Open delete modal
+        function openDeleteModal(candidateId, candidateName) {
+            deleteCandidateId = candidateId;
+            document.getElementById('deleteCandidateName').textContent = candidateName;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            deleteCandidateId = null;
+            document.getElementById('deleteModal').classList.remove('active');
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            if (!deleteCandidateId) return;
+
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/candidates/${deleteCandidateId}/delete/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    closeDeleteModal();
+                    alert('Candidate deleted successfully!');
+                    loadCandidates();
+                } else {
+                    alert('Failed to delete candidate');
+                }
+            } catch (error) {
+                console.error('Error deleting candidate:', error);
+                alert('Network error. Please try again.');
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadCandidates();
+        });
+    </script>
+</body>
+</html>
