@@ -571,6 +571,33 @@
             border: 2px solid #bfdbfe;
         }
 
+        .party-symbol-small {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: white;
+            padding: 2px;
+        }
+        
+        .candidate-party {
+            color: #64748b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .party-info-box {
+            background: var(--light-gray);
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
         @media (max-width: 1024px) {
             .content-grid {
                 grid-template-columns: 1fr;
@@ -858,25 +885,31 @@
             container.innerHTML = candidates.map(candidate => {
                 const initial = candidate.name.charAt(0).toUpperCase();
                 
-                return `
-                    <div class="candidate-card" onclick="selectCandidate(${candidate.id})">
-                        <div class="vote-badge">✓</div>
-                        <div class="candidate-header">
-                            <div class="candidate-avatar">${initial}</div>
-                            <div class="candidate-info">
-                                <div class="candidate-name">${candidate.name}</div>
-                                <div class="candidate-party">🏛️ ${candidate.party}</div>
-                            </div>
+                const partySymbol = candidate.party_symbol 
+                ? `<img src="${candidate.party_symbol}" class="party-symbol-small" alt="${candidate.party_name}">`
+                : '🏛️';
+                
+            const partyDisplay = candidate.party_name 
+            ? `${partySymbol} ${candidate.party_name}`
+            : `🏛️ ${candidate.party || 'Independent'}`;
+            return `
+            <div class="candidate-card" onclick="selectCandidate(${candidate.id})">
+                <div class="vote-badge">✓</div>
+                <div class="candidate-header">
+                    <div class="candidate-avatar">${initial}</div>
+                    <div class="candidate-info">
+                        <div class="candidate-name">${candidate.name}</div>
+                        <div class="candidate-party">${partyDisplay}</div>
+                        ${candidate.party_leader ? `
+                        <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.3rem;">
+                            👤 Leader: ${candidate.party_leader}
                         </div>
-                        <div class="candidate-bio">${candidate.bio || 'No bio available'}</div>
-                        ${candidate.manifesto ? `
-                            <div class="candidate-manifesto">
-                                <div class="manifesto-title">📋 Manifesto</div>
-                                <div class="manifesto-content">${candidate.manifesto}</div>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
+                    ` : ''}
+            </div>
+        </div>
+        <!-- rest of candidate card -->
+    </div>
+`;
             }).join('');
         }
 

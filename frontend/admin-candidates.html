@@ -485,6 +485,22 @@
             cursor: pointer;
         }
 
+        .party-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .party-symbol-thumb {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: white;
+            padding: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -532,6 +548,10 @@
                 <a href="admin-candidates.html" class="menu-item active">
                     <span class="menu-icon">👥</span>
                     <span class="menu-label">Candidates</span>
+                </a>
+                <a href="admin-parties.html" class="menu-item">
+                    <span class="menu-icon">🏛️</span>
+                    <span class="menu-label">Parties</span>
                 </a>
                 <a href="admin-users.html" class="menu-item">
                     <span class="menu-icon">👤</span>
@@ -736,17 +756,32 @@
             emptyState.style.display = 'none';
 
             container.innerHTML = candidates.map(candidate => {
-                const initial = candidate.name.charAt(0).toUpperCase();
+                const initial = candidate.name.charAt(0).toUpperCase() ||
+                '?';
+                const partySymbol = candidate.party_symbol 
+    ? `<img src="${candidate.party_symbol}" class="party-symbol-thumb" alt="${candidate.party_name}">`
+    : '<div style="font-size: 2rem;">🏛️</div>';
+
+const partyDisplay = `
+    <div class="party-display">
+        ${partySymbol}
+        <div>
+            <div style="font-weight: 700; color: var(--dark-navy);">${candidate.party_name || candidate.party || 'No Party'}</div>
+            ${candidate.party_leader ? `<div style="font-size: 0.85rem; color: #64748b;">Leader: ${candidate.party_leader}</div>` : ''}
+        </div>
+    </div>
+`;
                 
                 return `
                     <div class="candidate-card">
                         <div class="candidate-header">
                             <div class="candidate-avatar">${initial}</div>
                             <div class="candidate-name">${candidate.name}</div>
-                            <div class="candidate-party">🏛️ ${candidate.party}</div>
+                            ${partyDisplay}
                         </div>
                         
                         <div class="candidate-body">
+                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">${partyDisplay}</div>
                             <div class="info-row">
                                 <span class="info-icon">🗳️</span>
                                 <span class="info-label">Election</span>

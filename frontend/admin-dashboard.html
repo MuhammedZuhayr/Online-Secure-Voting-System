@@ -194,7 +194,7 @@
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
@@ -538,6 +538,10 @@
                     <span class="menu-icon">👥</span>
                     <span class="menu-label">Candidates</span>
                 </a>
+                <a href="admin-parties.html" class="menu-item"> <!-- NEW -->
+                    <span class="menu-icon">🏛️</span>
+                    <span class="menu-label">Parties</span>
+                </a>
                 <a href="admin-users.html" class="menu-item">
                     <span class="menu-icon">👤</span>
                     <span class="menu-label">Users</span>
@@ -604,6 +608,14 @@
                     <span class="stat-number" id="totalVotes">0</span>
                     <div class="stat-label">Total Votes Cast</div>
                 </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">🏛️</div>
+                    </div>
+                    <span class="stat-number" id="totalParties">0</span>
+                    <div class="stat-label">Political Parties</div>
+                </div>
             </div>
 
             <!-- Quick Actions -->
@@ -625,6 +637,10 @@
                     <a href="admin-analytics.html" class="action-btn">
                         <div class="action-icon">📊</div>
                         <div class="action-label">View Reports</div>
+                    </a>
+                    <a href="admin-parties.html" class="action-btn">
+                        <div class="action-icon">🏛️</div>
+                        <div class="action-label">Manage Parties</div>
                     </a>
                 </div>
             </div>
@@ -708,6 +724,23 @@
         async function loadStatistics() {
             const auth = checkAuth();
             if (!auth) return;
+
+            // Load parties
+            try {
+                const partiesResponse = await fetch(`${API_BASE_URL}/parties/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+            if (partiesResponse.ok) {
+                const parties = await partiesResponse.json();
+                document.getElementById('totalParties').textContent = parties.length;
+            }
+        } catch (error) {
+            console.error('Error loading parties:', error);
+        }
 
             try {
                 // Load elections

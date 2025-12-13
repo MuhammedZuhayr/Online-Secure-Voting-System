@@ -525,6 +525,7 @@
                 <li><a href="voter-elections.html">Elections</a></li>
                 <li><a href="voter-my-votes.html" class="active">My Votes</a></li>
                 <li><a href="voter-profile.html">Profile</a></li>
+                <li><a href="voter-parties.html">Parties</a></li>
             </ul>
             <button class="btn-logout" onclick="logout()">Logout</button>
         </div>
@@ -699,7 +700,7 @@
                                     <div class="candidate-avatar">${candidateInitial}</div>
                                     <div class="candidate-details">
                                         <h3>${vote.candidate_name}</h3>
-                                        <div class="candidate-party">Candidate ID: ${vote.candidate}</div>
+                                        <div class="candidate-party">${vote.party_name ? `🏛️ ${vote.party_name}` : 'Party: N/A'}</div>
                                     </div>
                                 </div>
                             </div>

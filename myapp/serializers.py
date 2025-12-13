@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import Profile, Election, Candidate, Vote
+from .models import Profile, Election, Candidate, Vote, Party, PartyPromise
 
 # USER SERIALIZER
 class UserSerializer(serializers.ModelSerializer):
@@ -100,16 +100,50 @@ class AdminCreateUserSerializer(serializers.ModelSerializer):
         
         return user
 
-# CANDIDATE SERIALIZER
+# FIND CandidateSerializer and UPDATE it:
 class CandidateSerializer(serializers.ModelSerializer):
     election_title = serializers.CharField(source='election.title', read_only=True)
     election_location = serializers.CharField(source='election.location', read_only=True)
     
+    # ADD THESE NEW FIELDS:
+    party_name = serializers.SerializerMethodField()  # NEW
+    party_id = serializers.IntegerField(source='party_ref.id', read_only=True, allow_null=True)  # NEW
+    party_leader = serializers.SerializerMethodField()
+    party_symbol = serializers.SerializerMethodField()
+    
     class Meta:
         model = Candidate
-        fields = ['id', 'election', 'election_title', 'election_location', 'name', 'party', 
+        fields = ['id', 'election', 'election_title', 'election_location', 'name', 
+                  'party', 'party_ref', 'party_name', 'party_id', 'party_leader', 'party_symbol',
                   'symbol', 'bio', 'manifesto', 'vote_count', 'created_at']
-        read_only_fields = ['vote_count']
+        read_only_fields = ['vote_count', 'election_title', 'election_location', 
+                           'party_name', 'party_id', 'party_leader', 'party_symbol']
+        extra_kwargs = {
+            'party_ref': {'write_only': True, 'required': False}
+        }
+    
+    def get_party_name(self, obj):
+        if obj.party_ref:
+            return obj.party_ref.party_name
+        return obj.party or 'No Party'
+    
+    def get_party_id(self, obj):
+        if obj.party_ref:
+            return obj.party_ref.id
+        return None
+    
+    def get_party_leader(self, obj):
+        if obj.party_ref:
+            return obj.party_ref.leader_name
+        return None
+    
+    def get_party_symbol(self, obj):
+        if obj.party_ref and obj.party_ref.symbol:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.party_ref.symbol.url)
+            return obj.party_ref.symbol.url
+        return None
 
 # ELECTION SERIALIZER
 class ElectionSerializer(serializers.ModelSerializer):
@@ -212,3 +246,48 @@ class ElectionResultsSerializer(serializers.ModelSerializer):
     
     def get_total_votes(self, obj):
         return obj.votes.count()
+    
+# ADD THESE NEW SERIALIZERS
+
+# Party Serializer
+class PartySerializer(serializers.ModelSerializer):
+    candidate_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Party
+        fields = ['id', 'party_name', 'party_bio', 'started_at', 'leader_name', 
+                  'symbol', 'created_at', 'updated_at', 'candidate_count']
+        read_only_fields = ['created_at', 'updated_at']
+    
+    def get_candidate_count(self, obj):
+        return obj.candidates.count()
+
+
+# Party Promise Serializer
+class PartyPromiseSerializer(serializers.ModelSerializer):
+    party_name = serializers.CharField(source='party.party_name', read_only=True)
+    election_title = serializers.CharField(source='election.title', read_only=True)
+    election_location = serializers.CharField(source='election.location', read_only=True)
+    
+    class Meta:
+        model = PartyPromise
+        fields = ['id', 'election', 'election_title', 'election_location', 
+                  'party', 'party_name', 'promise', 'created_at', 'updated_at']
+        read_only_fields = ['created_at', 'updated_at']
+    
+    def validate(self, data):
+        # Check if promise already exists for this party-election combination
+        election = data.get('election')
+        party = data.get('party')
+        promise = data.get('promise')
+        
+        if PartyPromise.objects.filter(
+            election=election, 
+            party=party, 
+            promise=promise
+        ).exists():
+            raise serializers.ValidationError(
+                "This promise already exists for this party in this election."
+            )
+        
+        return data

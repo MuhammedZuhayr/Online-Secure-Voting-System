@@ -68,6 +68,7 @@
             <div class="menu-section"><div class="menu-title">Management</div>
                 <a href="admin-elections.html" class="menu-item"><span class="menu-icon">🗳️</span><span class="menu-label">Elections</span></a>
                 <a href="admin-candidates.html" class="menu-item active"><span class="menu-icon">👥</span><span class="menu-label">Candidates</span></a>
+                <a href="admin-parties.html" class="menu-item"><span class="menu-icon">🏛️</span><span class="menu-label">Parties</span></a>
                 <a href="admin-users.html" class="menu-item"><span class="menu-icon">👤</span><span class="menu-label">Users</span></a>
             </div>
         </nav>
@@ -90,7 +91,15 @@
                         <h3 class="section-title">👤 Candidate Information</h3>
                         <div class="form-group"><label>Election</label><div class="input-wrapper"><span class="input-icon">🗳️</span><input type="text" id="electionName" class="form-control" disabled></div></div>
                         <div class="form-group"><label>Name</label><div class="input-wrapper"><span class="input-icon">👤</span><input type="text" id="name" class="form-control" required></div></div>
-                        <div class="form-group"><label>Party</label><div class="input-wrapper"><span class="input-icon">🏛️</span><input type="text" id="party" class="form-control" required></div></div>
+                        <div class="form-group">
+                            <label>Party</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🏛</span>
+                                <select id="party" class="form-control" required>
+                                    <option value="">Select a party...</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="form-group"><label>Bio</label><div class="input-wrapper"><span class="input-icon" style="top: 1.5rem; transform: none;">📝</span><textarea id="bio" class="form-control"></textarea></div></div>
                         <div class="form-group"><label>Manifesto</label><div class="input-wrapper"><span class="input-icon" style="top: 1.5rem; transform: none;">📄</span><textarea id="manifesto" class="form-control"></textarea></div></div>
                     </div>
@@ -104,93 +113,152 @@
     </main>
 
     <script>
-        const API_BASE_URL = 'http://localhost:8000/myapp';
-        const candidateId = new URLSearchParams(window.location.search).get('id');
+    const API_BASE_URL = 'http://localhost:8000/myapp';
+    const candidateId = new URLSearchParams(window.location.search).get('id');
 
-        function checkAuth() {
-            const accessToken = localStorage.getItem('access_token');
-            const user = JSON.parse(localStorage.getItem('user'));
-            if (!accessToken || !user || user.role !== 'Admin') {
-                window.location.href = 'login.html';
-                return null;
-            }
-            return { accessToken };
+    function checkAuth() {
+        const accessToken = localStorage.getItem('access_token');
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!accessToken || !user || user.role !== 'Admin') {
+            window.location.href = 'login.html';
+            return null;
         }
+        return { accessToken };
+    }
 
-        function showAlert(message, type) {
-            const alertBox = document.getElementById('alertBox');
-            alertBox.textContent = message;
-            alertBox.className = `alert alert-${type}`;
-            alertBox.style.display = 'block';
-            setTimeout(() => alertBox.style.display = 'none', 5000);
-        }
+    function showAlert(message, type) {
+        const alertBox = document.getElementById('alertBox');
+        alertBox.textContent = message;
+        alertBox.className = `alert alert-${type}`;
+        alertBox.style.display = 'block';
+        setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
 
-        async function loadCandidate() {
-            const auth = checkAuth();
-            if (!auth) return;
+    // Load parties for dropdown
+    async function loadParties() {
+        const auth = checkAuth();
+        if (!auth) return;
 
-            try {
-                const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}/`, {
-                    headers: { 'Authorization': `Bearer ${auth.accessToken}` }
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('name').value = data.name;
-                    document.getElementById('party').value = data.party;
-                    document.getElementById('bio').value = data.bio || '';
-                    document.getElementById('manifesto').value = data.manifesto || '';
-                    document.getElementById('electionName').value = data.election_title;
-                    document.getElementById('loadingSection').style.display = 'none';
-                    document.getElementById('formCard').style.display = 'block';
-                } else {
-                    alert('Failed to load candidate');
-                    window.location.href = 'admin-candidates.html';
+        try {
+            const response = await fetch(`${API_BASE_URL}/parties/`, {
+                headers: {
+                    'Authorization': `Bearer ${auth.accessToken}`,
+                    'Content-Type': 'application/json'
                 }
-            } catch (error) {
-                alert('Network error');
+            });
+
+            if (response.ok) {
+                const parties = await response.json();
+                populatePartyDropdown(parties);
+            } else {
+                console.error('Failed to load parties');
             }
+        } catch (error) {
+            console.error('Error loading parties:', error);
         }
+    }
 
-        document.getElementById('editForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const auth = checkAuth();
-            if (!auth) return;
-
-            const formData = {
-                name: document.getElementById('name').value.trim(),
-                party: document.getElementById('party').value.trim(),
-                bio: document.getElementById('bio').value.trim(),
-                manifesto: document.getElementById('manifesto').value.trim()
-            };
-
-            document.getElementById('submitBtn').disabled = true;
-
-            try {
-                const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}/update/`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
-                });
-
-                document.getElementById('submitBtn').disabled = false;
-
-                if (response.ok) {
-                    showAlert('Candidate updated successfully!', 'success');
-                    setTimeout(() => window.location.href = 'admin-candidates.html', 2000);
-                } else {
-                    showAlert('Failed to update candidate', 'error');
-                }
-            } catch (error) {
-                document.getElementById('submitBtn').disabled = false;
-                showAlert('Network error', 'error');
-            }
+    function populatePartyDropdown(parties) {
+        const select = document.getElementById('party');
+        
+        // Clear existing options except the first one
+        select.innerHTML = '<option value="">Select a party...</option>';
+        
+        parties.forEach(party => {
+            const option = document.createElement('option');
+            option.value = party.id;
+            option.textContent = `${party.party_name} (Leader: ${party.leader_name})`;
+            select.appendChild(option);
         });
+    }
 
-        window.addEventListener('DOMContentLoaded', loadCandidate);
-    </script>
+    async function loadCandidate() {
+        const auth = checkAuth();
+        if (!auth) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}/`, {
+                headers: { 'Authorization': `Bearer ${auth.accessToken}` }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                
+                // Populate form fields
+                document.getElementById('name').value = data.name || '';
+                document.getElementById('bio').value = data.bio || '';
+                document.getElementById('manifesto').value = data.manifesto || '';
+                document.getElementById('electionName').value = data.election_title || '';
+                
+                // Load parties first, then select the correct one
+                await loadParties();
+                
+                // Set the party dropdown value
+                if (data.party_id) {
+                    document.getElementById('party').value = data.party_id;
+                } else if (data.party_ref) {
+                    document.getElementById('party').value = data.party_ref.id || data.party_ref;
+                }
+                
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('formCard').style.display = 'block';
+            } else {
+                alert('Failed to load candidate');
+                window.location.href = 'admin-candidates.html';
+            }
+        } catch (error) {
+            console.error('Network error:', error);
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const auth = checkAuth();
+        if (!auth) return;
+
+        const partyValue = document.getElementById('party').value;
+        if (!partyValue) {
+            showAlert('Please select a party', 'error');
+            return;
+        }
+
+        const formData = {
+            name: document.getElementById('name').value.trim(),
+            party: parseInt(partyValue),
+            bio: document.getElementById('bio').value.trim(),
+            manifesto: document.getElementById('manifesto').value.trim()
+        };
+
+        document.getElementById('submitBtn').disabled = true;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}/update/`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': `Bearer ${auth.accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            document.getElementById('submitBtn').disabled = false;
+
+            if (response.ok) {
+                showAlert('Candidate updated successfully!', 'success');
+                setTimeout(() => window.location.href = 'admin-candidates.html', 2000);
+            } else {
+                const errorData = await response.json();
+                showAlert(errorData.error || 'Failed to update candidate', 'error');
+            }
+        } catch (error) {
+            document.getElementById('submitBtn').disabled = false;
+            console.error('Network error:', error);
+            showAlert('Network error: ' + error.message, 'error');
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', loadCandidate);
+</script>
 </body>
 </html>

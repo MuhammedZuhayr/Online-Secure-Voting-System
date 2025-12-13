@@ -260,6 +260,14 @@
             margin-top: 1rem;
         }
 
+        .party-symbol-result {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+            margin-right: 10px;
+            border-radius: 6px;
+        }
+
         .vote-fill {
             height: 100%;
             background: linear-gradient(90deg, #10b981, #059669);
@@ -434,23 +442,24 @@
             // Display all candidates
             const resultsHTML = data.candidates.map((candidate, index) => {
                 const initial = candidate.name.charAt(0).toUpperCase();
-                return `
-                    <div class="candidate-result">
-                        <div class="rank">#${index + 1}</div>
-                        <div class="candidate-info">
-                            <h3>${candidate.name}</h3>
-                            <div class="candidate-party-text">🏛️ ${candidate.party}</div>
-                            <div class="vote-bar">
-                                <div class="vote-fill" style="width: ${candidate.vote_percentage}%"></div>
-                            </div>
+                const partySymbol = candidate.party_symbol 
+                    ? `<img src="${candidate.party_symbol}" class="party-symbol-result" alt="${candidate.party_name}">`
+                    : '';
+                
+            return `
+                <div class="candidate-result">
+                    <div class="rank">#${index + 1}</div>
+                    <div class="candidate-info">
+                        <h3>${candidate.name}</h3>
+                        <div class="candidate-party-text">
+                            ${partySymbol}
+                            🏛️ ${candidate.party_name || candidate.party || 'Independent'}
                         </div>
-                        <div class="vote-info">
-                            <div class="votes">${candidate.vote_count}</div>
-                            <div class="percentage">${candidate.vote_percentage}%</div>
-                        </div>
+                        <!-- rest of card -->
                     </div>
-                `;
-            }).join('');
+                </div>
+            `;
+        }).join('');
 
             document.getElementById('candidateResults').innerHTML = resultsHTML;
         }

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Political Parties - VoteSecure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --primary-red: #dc2626;
+            --dark-navy: #0f172a;
+            --light-gray: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--light-gray);
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-red), #ef4444);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-navy);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--dark-navy);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            background: var(--light-gray);
+            color: var(--primary-red);
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.5rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #b91c1c;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 100px auto 2rem;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #b91c1c 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            color: white;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="%2394a3b8"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>') no-repeat 15px center;
+            background-size: 20px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .parties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .party-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .party-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            border-color: var(--primary-red);
+        }
+
+        .party-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%);
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .party-symbol {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .party-symbol img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .party-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .party-leader {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .party-body {
+            padding: 2rem;
+        }
+
+        .info-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            color: var(--dark-navy);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .founded-date {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--light-gray);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--dark-navy);
+        }
+
+        .party-footer {
+            padding: 1rem 2rem;
+            background: var(--light-gray);
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-view-promises {
+            padding: 0.8rem 2rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view-promises:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .parties-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">🗳️</div>
+                <div class="logo-text">VOTESECURE</div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="voter-dashboard.html">Dashboard</a></li>
+                <li><a href="voter-elections.html">Elections</a></li>
+                <li><a href="voter-parties.html" class="active">Parties</a></li>
+                <li><a href="voter-my-votes.html">My Votes</a></li>
+                <li><a href="voter-profile.html">Profile</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1>🏛️ Political Parties</h1>
+            <p>Explore all registered political parties and their promises</p>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search parties by name or leader..." oninput="filterParties()">
+        </div>
+
+        <div id="loadingSection" class="loading">
+            <div class="spinner"></div>
+            <p>Loading parties...</p>
+        </div>
+
+        <div id="partiesGrid" class="parties-grid" style="display: none;"></div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🏛️</div>
+            <h3>No Parties Found</h3>
+            <p>No political parties are registered yet.</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/myapp';
+        let allParties = [];
+
+        function checkAuth() {
+            const accessToken = localStorage.getItem('access_token');
+            if (!accessToken) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return { accessToken };
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        async function loadParties() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/parties/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    allParties = await response.json();
+                    displayParties(allParties);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading parties:', error);
+                showEmptyState();
+            }
+        }
+
+        function displayParties(parties) {
+            const container = document.getElementById('partiesGrid');
+            const loadingSection = document.getElementById('loadingSection');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingSection.style.display = 'none';
+
+            if (parties.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            container.innerHTML = parties.map(party => {
+                const foundedYear = party.started_at ? new Date(party.started_at).getFullYear() : 'N/A';
+                const symbolDisplay = party.symbol 
+                    ? `<img src="${party.symbol}" alt="${party.party_name}">`
+                    : party.party_name.charAt(0).toUpperCase();
+
+                return `
+                    <div class="party-card">
+                        <div class="party-header">
+                            <div class="party-symbol">${symbolDisplay}</div>
+                            <div class="party-name">${party.party_name}</div>
+                            <div class="party-leader">👤 ${party.leader_name}</div>
+                        </div>
+                        
+                        <div class="party-body">
+                            <div class="info-section">
+                                <div class="info-label">Founded</div>
+                                <div class="founded-date">
+                                    📅 ${foundedYear}
+                                </div>
+                            </div>
+                            
+                            <div class="info-section">
+                                <div class="info-label">About</div>
+                                <div class="info-value">${party.party_bio || 'No information available'}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="party-footer">
+                            <a href="voter-party-detail.html?id=${party.id}" class="btn-view-promises">
+                                View Party Details
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterParties() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = allParties.filter(party => 
+                party.party_name.toLowerCase().includes(searchTerm) ||
+                party.leader_name.toLowerCase().includes(searchTerm) ||
+                (party.party_bio && party.party_bio.toLowerCase().includes(searchTerm))
+            );
+
+            displayParties(filtered);
+        }
+
+        function showEmptyState() {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('partiesGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadParties();
+        });
+    </script>
+</body>
+</html>

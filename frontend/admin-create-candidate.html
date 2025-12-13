@@ -409,6 +409,10 @@
                     <span class="menu-icon">👥</span>
                     <span class="menu-label">Candidates</span>
                 </a>
+                <a href="admin-parties.html" class="menu-item"> <!-- NEW -->
+                    <span class="menu-icon">🏛️</span>
+                    <span class="menu-label">Parties</span>
+                </a>
                 <a href="admin-users.html" class="menu-item">
                     <span class="menu-icon">👤</span>
                     <span class="menu-label">Users</span>
@@ -488,18 +492,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="party">Political Party <span class="required">*</span></label>
+                            <label for="party_id">Political Party <span class="required">*</span></label>
                             <div class="input-wrapper">
                                 <span class="input-icon">🏛️</span>
-                                <input 
-                                    type="text" 
-                                    id="party" 
-                                    name="party" 
-                                    class="form-control" 
-                                    placeholder="e.g., Indian National Party"
-                                    required
-                                >
+                                <select id="party_id" name="party_id" class="form-control" required>
+                                    <option value="">Select a party...</option>
+                                </select>
                             </div>
+                            <div class="help-text">Choose the political party for this candidate</div>
                         </div>
 
                         <div class="form-group">
@@ -609,6 +609,48 @@
             }
         }
 
+        // Add after loadElections() function
+        // Load parties for dropdown
+async function loadParties() {
+    const auth = checkAuth();
+    if (!auth) return;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/parties/`, {
+            headers: {
+                'Authorization': `Bearer ${auth.accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            const parties = await response.json();
+            populatePartyDropdown(parties);
+        } else {
+            showAlert('No parties found. Please create parties first.', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading parties:', error);
+        showAlert('Failed to load parties', 'error');
+    }
+}
+
+function populatePartyDropdown(parties) {
+    const select = document.getElementById('party_id');
+    
+    if (parties.length === 0) {
+        select.innerHTML = '<option value="">No parties available - Create parties first</option>';
+        return;
+    }
+
+    parties.forEach(party => {
+        const option = document.createElement('option');
+        option.value = party.id;
+        option.textContent = `${party.party_name} (Leader: ${party.leader_name})`;
+        select.appendChild(option);
+    });
+}
+
         // Populate election dropdown
         function populateElectionDropdown(elections) {
             const select = document.getElementById('election');
@@ -642,10 +684,10 @@
             const formData = {
                 election: parseInt(document.getElementById('election').value),
                 name: document.getElementById('name').value.trim(),
-                party: document.getElementById('party').value.trim(),
+                party: parseInt(document.getElementById('party_id').value, 10),
                 bio: document.getElementById('bio').value.trim(),
                 manifesto: document.getElementById('manifesto').value.trim()
-            };
+};
 
             // Validate election selection
             if (!formData.election) {
@@ -705,6 +747,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             checkAuth();
             loadElections();
+            loadParties();
         });
     </script>
 </body>

@@ -1,7 +1,7 @@
 # myapp/admin.py
 
 from django.contrib import admin
-from .models import Profile, Election, Candidate, Vote
+from .models import Profile, Election, Candidate, Vote, Party, PartyPromise
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
@@ -47,3 +47,18 @@ class VoteAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         # Prevent vote modification
         return False
+    
+@admin.register(Party)
+class PartyAdmin(admin.ModelAdmin):
+    list_display = ('party_name', 'leader_name', 'started_at', 'created_at')
+    list_filter = ('started_at', 'created_at')
+    search_fields = ('party_name', 'leader_name')
+    readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(PartyPromise)
+class PartyPromiseAdmin(admin.ModelAdmin):
+    list_display = ('party', 'election', 'promise', 'created_at')
+    list_filter = ('party', 'election', 'created_at')
+    search_fields = ('party__party_name', 'election__title', 'promise')
+    readonly_fields = ('created_at', 'updated_at')

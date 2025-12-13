@@ -9,11 +9,11 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import Profile, Election, Candidate, Vote
+from .models import Profile, Election, Candidate, Vote, Party, PartyPromise
 from .serializers import (
     UserSerializer, ProfileSerializer, RegisterSerializer,
     ElectionSerializer, CandidateSerializer, VoteSerializer,
-    ElectionResultsSerializer, AdminCreateUserSerializer
+    ElectionResultsSerializer, AdminCreateUserSerializer,PartySerializer, PartyPromiseSerializer
 )
 from .permissions import IsAdminUser, IsVoterUser
 
@@ -260,10 +260,34 @@ def candidate_detail(request, pk):
 @permission_classes([IsAuthenticated, IsAdminUser])
 def create_candidate(request):
     """Create new candidate (Admin only)"""
-    serializer = CandidateSerializer(data=request.data)
+    data = request.data.copy()
+    
+    # Handle party reference
+    party_id = data.get('party')
+    if party_id:
+        try:
+            party = Party.objects.get(pk=party_id)
+            data['party'] = party.party_name  # Set the text field
+            data['party_ref'] = party_id  # Set the foreign key
+        except Party.DoesNotExist:
+            return Response({'error': 'Party not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    serializer = CandidateSerializer(data=data, context={'request': request})
     if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        candidate = serializer.save()
+        
+        # Set party_ref after save if provided
+        if party_id:
+            party = Party.objects.get(pk=party_id)
+            candidate.party_ref = party
+            candidate.party = party.party_name
+            candidate.save()
+        
+        # Return with context for proper serialization
+        return Response(
+            CandidateSerializer(candidate, context={'request': request}).data,
+            status=status.HTTP_201_CREATED
+        )
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -273,11 +297,31 @@ def update_candidate(request, pk):
     """Update candidate (Admin only)"""
     try:
         candidate = Candidate.objects.get(pk=pk)
-        serializer = CandidateSerializer(candidate, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Handle party reference
+        party_id = request.data.get('party')
+        if party_id:
+            try:
+                party = Party.objects.get(pk=party_id)
+                candidate.party_ref = party
+                candidate.party = party.party_name  # Update the text field too
+            except Party.DoesNotExist:
+                return Response({'error': 'Party not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # Update other fields
+        if 'name' in request.data:
+            candidate.name = request.data.get('name')
+        if 'bio' in request.data:
+            candidate.bio = request.data.get('bio')
+        if 'manifesto' in request.data:
+            candidate.manifesto = request.data.get('manifesto')
+        
+        candidate.save()
+        
+        # Return serialized data with request context for proper URL building
+        serializer = CandidateSerializer(candidate, context={'request': request})
+        return Response(serializer.data)
+        
     except Candidate.DoesNotExist:
         return Response({'error': 'Candidate not found'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -495,3 +539,141 @@ def admin_delete_user(request, user_id):
         }, status=status.HTTP_204_NO_CONTENT)
     except User.DoesNotExist:
         return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+# ==================== PARTY APIs ====================
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def party_list(request):
+    """Get all parties (Public access)"""
+    parties = Party.objects.all()
+    
+    # Optional: Filter by search query
+    search = request.query_params.get('search', None)
+    if search:
+        parties = parties.filter(party_name__icontains=search)
+    
+    serializer = PartySerializer(parties, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def party_detail(request, pk):
+    """Get party details"""
+    try:
+        party = Party.objects.get(pk=pk)
+        serializer = PartySerializer(party)
+        return Response(serializer.data)
+    except Party.DoesNotExist:
+        return Response({'error': 'Party not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def create_party(request):
+    """Create new party (Admin only)"""
+    serializer = PartySerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['PUT', 'PATCH'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def update_party(request, pk):
+    """Update party (Admin only)"""
+    try:
+        party = Party.objects.get(pk=pk)
+        serializer = PartySerializer(party, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    except Party.DoesNotExist:
+        return Response({'error': 'Party not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def delete_party(request, pk):
+    """Delete party (Admin only)"""
+    try:
+        party = Party.objects.get(pk=pk)
+        party.delete()
+        return Response({'message': 'Party deleted'}, status=status.HTTP_204_NO_CONTENT)
+    except Party.DoesNotExist:
+        return Response({'error': 'Party not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+# ==================== PARTY PROMISE APIs ====================
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def party_promise_list(request):
+    """Get all party promises (with filters)"""
+    promises = PartyPromise.objects.all()
+    
+    # Filter by election
+    election_id = request.query_params.get('election', None)
+    if election_id:
+        promises = promises.filter(election_id=election_id)
+    
+    # Filter by party
+    party_id = request.query_params.get('party', None)
+    if party_id:
+        promises = promises.filter(party_id=party_id)
+    
+    serializer = PartyPromiseSerializer(promises, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def party_promise_detail(request, pk):
+    """Get party promise details"""
+    try:
+        promise = PartyPromise.objects.get(pk=pk)
+        serializer = PartyPromiseSerializer(promise)
+        return Response(serializer.data)
+    except PartyPromise.DoesNotExist:
+        return Response({'error': 'Promise not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def create_party_promise(request):
+    """Create party promise (Admin only)"""
+    serializer = PartyPromiseSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['PUT', 'PATCH'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def update_party_promise(request, pk):
+    """Update party promise (Admin only)"""
+    try:
+        promise = PartyPromise.objects.get(pk=pk)
+        serializer = PartyPromiseSerializer(promise, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    except PartyPromise.DoesNotExist:
+        return Response({'error': 'Promise not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated, IsAdminUser])
+def delete_party_promise(request, pk):
+    """Delete party promise (Admin only)"""
+    try:
+        promise = PartyPromise.objects.get(pk=pk)
+        promise.delete()
+        return Response({'message': 'Promise deleted'}, status=status.HTTP_204_NO_CONTENT)
+    except PartyPromise.DoesNotExist:
+        return Response({'error': 'Promise not found'}, status=status.HTTP_404_NOT_FOUND)

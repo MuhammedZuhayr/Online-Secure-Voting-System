@@ -49,4 +49,18 @@ urlpatterns = [
     path('admin/users/', views.admin_user_list, name='admin_user_list'),
     path('admin/users/<int:user_id>/', views.admin_user_detail, name='admin_user_detail'),
     path('admin/users/<int:user_id>/delete/', views.admin_delete_user, name='admin_delete_user'),
+
+    # ==================== PARTY URLs ====================
+    path('parties/', views.party_list, name='party_list'),
+    path('parties/<int:pk>/', views.party_detail, name='party_detail'),
+    path('parties/create/', views.create_party, name='create_party'),
+    path('parties/<int:pk>/update/', views.update_party, name='update_party'),
+    path('parties/<int:pk>/delete/', views.delete_party, name='delete_party'),
+    
+    # ==================== PARTY PROMISE URLs ====================
+    path('party-promises/', views.party_promise_list, name='party_promise_list'),
+    path('party-promises/<int:pk>/', views.party_promise_detail, name='party_promise_detail'),
+    path('party-promises/create/', views.create_party_promise, name='create_party_promise'),
+    path('party-promises/<int:pk>/update/', views.update_party_promise, name='update_party_promise'),
+    path('party-promises/<int:pk>/delete/', views.delete_party_promise, name='delete_party_promise'),
 ]
