@@ -29,6 +29,7 @@ urlpatterns = [
     # ==================== CANDIDATES (Public & Voter) ====================
     path('elections/<int:election_id>/candidates/', views.candidate_list, name='candidate_list'),
     path('candidates/<int:pk>/', views.candidate_detail, name='candidate_detail'),
+    path('candidates/<int:pk>/full-details/', views.candidate_full_details, name='candidate_full_details'),
     
     # ==================== CANDIDATES (Admin Only) ====================
     path('candidates/create/', views.create_candidate, name='create_candidate'),

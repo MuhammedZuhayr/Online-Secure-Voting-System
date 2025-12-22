@@ -5,1038 +5,563 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Election Details - VoteSecure</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-blue: #1e3a8a;
-            --primary-red: #dc2626;
-            --dark-navy: #0f172a;
-            --light-gray: #f8fafc;
-            --white: #ffffff;
-        }
-
-        body {
-            font-family: 'Inter', 'Segoe UI', sans-serif;
-            background: var(--light-gray);
-        }
-
-        /* Navbar */
-        .navbar {
-            background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-icon {
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, var(--primary-red), #ef4444);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: 900;
-            color: var(--dark-navy);
-        }
-
-        .btn-back {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 0.7rem 1.5rem;
-            background: var(--light-gray);
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            color: var(--dark-navy);
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .btn-back:hover {
-            background: #e2e8f0;
-            transform: translateX(-5px);
-        }
-
-        /* Main Container */
-        .main-container {
-            max-width: 1200px;
-            margin: 100px auto 2rem;
-            padding: 0 2rem;
-        }
-
-        /* Election Header */
-        .election-header {
-            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%);
-            border-radius: 20px;
-            padding: 3rem;
-            color: white;
-            margin-bottom: 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .election-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            border-radius: 50%;
-        }
-
-        .header-content {
-            position: relative;
-            z-index: 2;
-        }
-
-        .election-status {
-            display: inline-block;
-            padding: 0.5rem 1.2rem;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 1rem;
-        }
-
-        .status-ongoing {
-            background: #10b981;
-        }
-
-        .status-upcoming {
-            background: #f59e0b;
-        }
-
-        .status-completed {
-            background: #6b7280;
-        }
-
-        .election-header h1 {
-            font-size: 2.5rem;
-            font-weight: 900;
-            margin-bottom: 1rem;
-        }
-
-        .election-location {
-            font-size: 1.1rem;
-            opacity: 0.9;
-            margin-bottom: 1.5rem;
-        }
-
-        .election-meta {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .meta-item {
-            text-align: center;
-        }
-
-        .meta-number {
-            font-size: 2rem;
-            font-weight: 900;
-            display: block;
-        }
-
-        .meta-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Content Grid */
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 2rem;
-        }
-
-        /* Candidates Section */
-        .candidates-section {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            color: var(--dark-navy);
-            font-weight: 900;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .candidates-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .candidate-card {
-            border: 2px solid #e2e8f0;
-            border-radius: 15px;
-            padding: 1.5rem;
-            transition: all 0.3s;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .candidate-card:hover {
-            border-color: var(--primary-blue);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        }
-
-        .candidate-card.selected {
-            border-color: var(--primary-red);
-            background: #fef2f2;
-        }
-
-        .candidate-header {
-            display: flex;
-            align-items: start;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .candidate-avatar {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, var(--primary-blue), #3b82f6);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            color: white;
-            font-weight: 900;
-            flex-shrink: 0;
-        }
-
-        .candidate-info {
-            flex: 1;
-        }
-
-        .candidate-name {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--dark-navy);
-            margin-bottom: 0.3rem;
-        }
-
-        .candidate-party {
-            color: #64748b;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .candidate-bio {
-            color: #64748b;
-            line-height: 1.6;
-            margin-bottom: 1rem;
-        }
-
-        .candidate-manifesto {
-            background: var(--light-gray);
-            padding: 1rem;
-            border-radius: 10px;
-            border-left: 4px solid var(--primary-blue);
-        }
-
-        .manifesto-title {
-            font-weight: 700;
-            color: var(--dark-navy);
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .manifesto-content {
-            color: #64748b;
-            line-height: 1.6;
-            font-size: 0.95rem;
-        }
-
-        .vote-badge {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            width: 30px;
-            height: 30px;
-            background: var(--primary-red);
-            border-radius: 50%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 900;
-        }
-
-        .candidate-card.selected .vote-badge {
-            display: flex;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .info-card {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-
-        .info-card h3 {
-            font-size: 1.3rem;
-            color: var(--dark-navy);
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-        }
-
-        .info-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 1rem 0;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .info-item:last-child {
-            border-bottom: none;
-        }
-
-        .info-icon {
-            width: 45px;
-            height: 45px;
-            background: var(--light-gray);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            flex-shrink: 0;
-        }
-
-        .info-text {
-            flex: 1;
-        }
-
-        .info-label {
-            font-size: 0.85rem;
-            color: #64748b;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .info-value {
-            font-weight: 700;
-            color: var(--dark-navy);
-            font-size: 0.95rem;
-        }
-
-        .vote-card {
-            background: linear-gradient(135deg, var(--primary-red) 0%, #b91c1c 100%);
-            color: white;
-            text-align: center;
-        }
-
-        .vote-card h3 {
-            color: white;
-        }
-
-        .selected-candidate {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-        }
-
-        .selected-name {
-            font-size: 1.2rem;
-            font-weight: 800;
-            margin-bottom: 0.3rem;
-        }
-
-        .selected-party {
-            opacity: 0.9;
-            font-size: 0.9rem;
-        }
-
-        .btn-vote {
-            width: 100%;
-            padding: 1.2rem;
-            background: white;
-            color: var(--primary-red);
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .btn-vote:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-        }
-
-        .btn-vote:disabled {
-            background: #e2e8f0;
-            color: #94a3b8;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .vote-warning {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            opacity: 0.95;
-            text-align: left;
-        }
-
-        /* Modal */
-        .modal {
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #1e3a8a; --primary-red: #dc2626; --dark-navy: #0f172a; --light-gray: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--light-gray); }
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: fixed; width: 100%; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary-red), #ef4444); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .logo-text { font-size: 1.5rem; font-weight: 900; color: var(--dark-navy); }
+        .btn-logout { padding: 0.6rem 1.5rem; background: var(--primary-red); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .main-container { max-width: 1400px; margin: 100px auto 2rem; padding: 0 2rem; }
+        .back-button { display: inline-flex; align-items: center; gap: 8px; color: var(--primary-blue); text-decoration: none; font-weight: 700; margin-bottom: 1.5rem; padding: 0.7rem 1.5rem; background: white; border-radius: 10px; }
+        .election-header { background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%); border-radius: 20px; padding: 3rem; color: white; margin-bottom: 2rem; }
+        .election-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .candidate-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: all 0.3s; cursor: pointer; border: 3px solid transparent; }
+        .candidate-card:hover { transform: translateY(-5px); border-color: var(--primary-blue); }
+        .candidate-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .candidate-avatar { width: 80px; height: 80px; background: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: 900; }
+        .candidate-info h3 { font-size: 1.5rem; color: var(--dark-navy); margin-bottom: 0.5rem; }
+        .candidate-party { color: #64748b; font-weight: 600; }
+        .btn-vote { width: 100%; padding: 1rem; background: var(--primary-red); color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+        .btn-vote:hover { background: #b91c1c; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 2000; animation: fadeIn 0.3s; }
+        .modal-overlay.active { display: flex; align-items: center; justify-content: center; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content { background: white; border-radius: 20px; width: 90%; max-width: 900px; max-height: 85vh; overflow-y: auto; position: relative; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%); color: white; padding: 2rem; border-radius: 20px 20px 0 0; position: sticky; top: 0; z-index: 10; }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: rgba(255, 255, 255, 0.2); border: none; color: white; font-size: 2rem; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.3); }
+        .candidate-modal-header { display: flex; align-items: center; gap: 2rem; }
+        .candidate-modal-avatar { width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--primary-blue); font-weight: 900; }
+        .candidate-modal-info h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .candidate-modal-party { font-size: 1.2rem; opacity: 0.95; }
+        .modal-body { padding: 2rem; }
+        .detail-section { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--light-gray); }
+        .detail-section:last-of-type { border-bottom: none; }
+        .section-title { font-size: 1.3rem; color: var(--dark-navy); font-weight: 900; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+        .party-info-grid { display: grid; grid-template-columns: 100px 1fr; gap: 1.5rem; align-items: start; }
+        .party-symbol { width: 100px; height: 100px; border-radius: 12px; object-fit: contain; background: var(--light-gray); padding: 10px; }
+        .party-details { display: grid; gap: 1rem; }
+        .info-item { display: flex; flex-direction: column; gap: 0.3rem; }
+        .info-label { font-size: 0.85rem; color: #64748b; font-weight: 600; text-transform: uppercase; }
+        .info-value { color: var(--dark-navy); font-size: 1rem; line-height: 1.6; }
+        .promises-list { display: flex; flex-direction: column; gap: 1rem; }
+        .promise-item { background: var(--light-gray); padding: 1.2rem; border-radius: 12px; border-left: 4px solid var(--primary-red); line-height: 1.6; }
+        .modal-footer { padding: 2rem; background: var(--light-gray); border-radius: 0 0 20px 20px; display: flex; gap: 1rem; }
+        .btn-modal { flex: 1; padding: 1.2rem; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; text-transform: uppercase; }
+        .btn-primary { background: var(--primary-red); color: white; }
+        .btn-primary:hover { background: #b91c1c; }
+        .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; opacity: 0.6; }
+        
+        /* Confirmation Modal Styles */
+        .confirm-modal {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 2000;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
             align-items: center;
             justify-content: center;
         }
-
-        .modal.active {
-            display: flex;
+        .confirm-modal.active { display: flex; }
+        .confirm-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.3s;
         }
-
-        .modal-content {
+        .confirm-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .confirm-content h3 {
+            font-size: 1.8rem;
+            color: var(--dark-navy);
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+        .confirm-content p {
+            color: #64748b;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        .confirm-candidate {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-red);
+        }
+        .confirm-candidate-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            margin-bottom: 0.5rem;
+        }
+        .confirm-candidate-party {
+            color: #64748b;
+            font-weight: 600;
+        }
+        .confirm-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-confirm {
+            flex: 1;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        .btn-confirm-cancel {
+            background: white;
+            color: var(--dark-navy);
+            border: 2px solid #e2e8f0;
+        }
+        .btn-confirm-cancel:hover {
+            background: var(--light-gray);
+        }
+        .btn-confirm-yes {
+            background: var(--primary-red);
+            color: white;
+        }
+        .btn-confirm-yes:hover {
+            background: #b91c1c;
+        }
+        .btn-confirm-yes:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+        
+        /* Success Modal Styles */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+        .success-modal.active { display: flex; }
+        .success-content {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.3s;
+        }
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin: 0 auto 1.5rem;
+            animation: successPulse 0.6s ease-out;
+        }
+        @keyframes successPulse {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .success-content h3 {
+            font-size: 2rem;
+            color: var(--dark-navy);
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+        }
+        .success-content p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        .redirect-message {
+            color: #10b981;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        /* Error Modal Styles */
+        .error-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+        .error-modal.active { display: flex; }
+        .error-content {
             background: white;
             border-radius: 20px;
             padding: 3rem;
             max-width: 500px;
             width: 90%;
             text-align: center;
+            animation: slideUp 0.3s;
         }
-
-        .modal-icon {
+        .error-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 4rem;
-            margin-bottom: 1rem;
+            margin: 0 auto 1.5rem;
+            animation: errorShake 0.5s ease-out;
         }
-
-        .modal-content h2 {
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .error-content h3 {
             font-size: 2rem;
             color: var(--dark-navy);
             margin-bottom: 1rem;
             font-weight: 900;
         }
-
-        .modal-content p {
+        .error-content p {
             color: #64748b;
+            font-size: 1.1rem;
             margin-bottom: 2rem;
             line-height: 1.6;
         }
-
-        .modal-buttons {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .btn-confirm {
-            flex: 1;
-            padding: 1rem;
-            background: var(--primary-red);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .btn-confirm:hover {
-            background: #b91c1c;
-        }
-
-        .btn-cancel {
-            flex: 1;
-            padding: 1rem;
-            background: var(--light-gray);
-            color: var(--dark-navy);
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .btn-cancel:hover {
-            background: #e2e8f0;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 3rem;
-        }
-
-        .spinner {
-            border: 4px solid #f3f4f6;
-            border-top: 4px solid var(--primary-blue);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .alert {
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-            display: none;
-        }
-
-        .alert-success {
-            background: #dcfce7;
-            color: #166534;
-            border: 2px solid #bbf7d0;
-        }
-
-        .alert-error {
+        .error-highlight {
             background: #fee2e2;
             color: #991b1b;
-            border: 2px solid #fecaca;
-        }
-
-        .alert-info {
-            background: #dbeafe;
-            color: #1e40af;
-            border: 2px solid #bfdbfe;
-        }
-
-        .party-symbol-small {
-            width: 30px;
-            height: 30px;
-            object-fit: contain;
-            border-radius: 4px;
-            background: white;
-            padding: 2px;
-        }
-        
-        .candidate-party {
-            color: #64748b;
+            padding: 1rem;
+            border-radius: 12px;
             font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #dc2626;
         }
-        
-        .party-info-box {
-            background: var(--light-gray);
-            padding: 0.8rem;
-            border-radius: 8px;
-            margin-top: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .btn-error-ok {
+            padding: 1rem 3rem;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
         }
-
-        @media (max-width: 1024px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .election-meta {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .btn-error-ok:hover {
+            background: var(--dark-navy);
+            transform: translateY(-2px);
         }
-
-        @media (max-width: 768px) {
-            .election-header h1 {
-                font-size: 2rem;
-            }
-
-            .election-meta {
-                grid-template-columns: 1fr;
-            }
-        }
+        .btn-secondary { background: white; color: var(--dark-navy); border: 2px solid #e2e8f0; }
+        .loading-popup { text-align: center; padding: 3rem; }
+        .spinner { border: 4px solid #f3f4f6; border-top: 4px solid var(--primary-red); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 768px) { .candidates-grid { grid-template-columns: 1fr; } .modal-content { width: 95%; max-height: 90vh; } .candidate-modal-header { flex-direction: column; text-align: center; } .party-info-grid { grid-template-columns: 1fr; } .party-symbol { margin: 0 auto; } }
     </style>
 </head>
 <body>
-    <!-- Navbar -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="logo">
-                <div class="logo-icon">🗳️</div>
-                <div class="logo-text">VOTESECURE</div>
-            </div>
-            <a href="voter-dashboard.html" class="btn-back">
-                ← Back to Dashboard
-            </a>
+            <div class="logo"><div class="logo-icon">🗳️</div><div class="logo-text">VOTESECURE</div></div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
         </div>
     </nav>
 
-    <!-- Main Container -->
     <div class="main-container">
-        <div id="loadingSection" class="loading">
-            <div class="spinner"></div>
-            <p>Loading election details...</p>
+        <a href="voter-dashboard.html" class="back-button">← Back to Dashboard</a>
+        <div class="election-header">
+            <h1 id="electionTitle">Loading...</h1>
+            <p id="electionDescription"></p>
         </div>
+        <div id="candidatesSection">
+            <h2 style="font-size: 1.8rem; color: var(--dark-navy); margin-bottom: 1.5rem;">Select Your Candidate</h2>
+            <div id="candidatesGrid" class="candidates-grid"></div>
+        </div>
+    </div>
 
-        <div id="mainContent" style="display: none;">
-            <!-- Election Header -->
-            <div class="election-header" id="electionHeader">
-                <!-- Will be populated by JS -->
+    <div id="candidateModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="candidate-modal-header">
+                    <div class="candidate-modal-avatar" id="modalAvatar">A</div>
+                    <div class="candidate-modal-info">
+                        <h2 id="modalCandidateName">Candidate Name</h2>
+                        <div class="candidate-modal-party" id="modalCandidateParty">Party Name</div>
+                    </div>
+                </div>
             </div>
-
-            <div id="alertBox" class="alert"></div>
-
-            <!-- Content Grid -->
-            <div class="content-grid">
-                <!-- Candidates Section -->
-                <div class="candidates-section">
-                    <h2 class="section-title">
-                        👥 Select Your Candidate
-                    </h2>
-                    <div class="candidates-list" id="candidatesList">
-                        <!-- Candidates will be loaded here -->
-                    </div>
-                </div>
-
-                <!-- Sidebar -->
-                <div class="sidebar">
-                    <!-- Election Info -->
-                    <div class="info-card">
-                        <h3>Election Information</h3>
-                        <div id="electionInfo">
-                            <!-- Info items will be loaded here -->
-                        </div>
-                    </div>
-
-                    <!-- Vote Card -->
-                    <div class="info-card vote-card" id="voteCard">
-                        <h3>Cast Your Vote</h3>
-                        <p style="margin-bottom: 1.5rem;">Select a candidate to proceed with voting</p>
-                        <button class="btn-vote" id="voteBtn" disabled>
-                            Select Candidate First
-                        </button>
-                        <div class="vote-warning" style="margin-top: 1rem;">
-                            ⚠️ You can only vote once. Your vote cannot be changed.
-                        </div>
-                    </div>
-                </div>
+            <div id="modalBody" class="modal-body">
+                <div class="loading-popup"><div class="spinner"></div><p>Loading candidate details...</p></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-modal btn-primary" id="voteNowBtn" onclick="showConfirmVote()" style="cursor: not-allowed;" disabled>Vote Now</button>
             </div>
         </div>
     </div>
 
-    <!-- Confirmation Modal -->
-    <div class="modal" id="confirmModal">
-        <div class="modal-content">
-            <div class="modal-icon">🗳️</div>
-            <h2>Confirm Your Vote</h2>
-            <p>Are you sure you want to vote for <strong id="confirmCandidateName"></strong> from <strong id="confirmCandidateParty"></strong>?</p>
-            <p style="color: #dc2626; font-weight: 600;">⚠️ This action cannot be undone!</p>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-                <button class="btn-confirm" onclick="submitVote()">Confirm Vote</button>
+    <!-- CONFIRMATION MODAL -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-content">
+            <div class="confirm-icon">⚠️</div>
+            <h3>Confirm Your Vote</h3>
+            <p>Are you sure you want to cast your vote for:</p>
+            <div class="confirm-candidate">
+                <div class="confirm-candidate-name" id="confirmCandidateName">Candidate Name</div>
+                <div class="confirm-candidate-party" id="confirmCandidateParty">Party Name</div>
+            </div>
+            <p style="font-size: 0.95rem; color: #dc2626; font-weight: 600;">⚠️ This action cannot be undone!</p>
+            <div class="confirm-actions">
+                <button class="btn-confirm btn-confirm-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-confirm btn-confirm-yes" id="confirmVoteBtn" onclick="confirmVote()">Yes, Cast My Vote</button>
             </div>
         </div>
     </div>
 
-    <!-- Success Modal -->
-    <div class="modal" id="successModal">
-        <div class="modal-content">
-            <div class="modal-icon">✅</div>
-            <h2>Vote Submitted Successfully!</h2>
-            <p>Your vote has been recorded. Thank you for participating in democracy!</p>
-            <button class="btn-confirm" onclick="window.location.href='voter-my-votes.html'" style="width: 100%;">
-                View My Votes
-            </button>
+    <!-- SUCCESS MODAL -->
+    <div id="successModal" class="success-modal">
+        <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h3>Vote Cast Successfully!</h3>
+            <p>Your vote has been recorded securely.</p>
+            <p class="redirect-message">Redirecting to your voting history...</p>
+        </div>
+    </div>
+
+    <!-- ERROR MODAL (Already Voted) -->
+    <div id="errorModal" class="error-modal">
+        <div class="error-content">
+            <div class="error-icon">⚠️</div>
+            <h3>Already Voted!</h3>
+            <p>You have already cast your vote in this election.</p>
+            <div class="error-highlight">
+                🚫 You cannot vote twice in the same election
+            </div>
+            <button class="btn-error-ok" onclick="closeErrorModal()">OK, Got It</button>
         </div>
     </div>
 
     <script>
         const API_BASE_URL = 'http://localhost:8000/myapp';
-        let currentElection = null;
-        let candidates = [];
-        let selectedCandidate = null;
-
-        // Get election ID from URL
         const urlParams = new URLSearchParams(window.location.search);
         const electionId = urlParams.get('id');
+        let selectedCandidate = null;
+        let currentCandidateData = null;
 
-        // Check authentication
         function checkAuth() {
             const accessToken = localStorage.getItem('access_token');
             const user = JSON.parse(localStorage.getItem('user'));
-
-            if (!accessToken || !user) {
-                window.location.href = 'login.html';
-                return null;
-            }
-
+            if (!accessToken || !user) { window.location.href = 'login.html'; return null; }
             return { accessToken, user };
         }
 
-        // Show alert
-        function showAlert(message, type) {
-            const alertBox = document.getElementById('alertBox');
-            alertBox.textContent = message;
-            alertBox.className = `alert alert-${type}`;
-            alertBox.style.display = 'block';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
 
-            setTimeout(() => {
-                alertBox.style.display = 'none';
-            }, 5000);
-        }
-
-        // Load election details
         async function loadElectionDetails() {
             const auth = checkAuth();
             if (!auth) return;
-
             try {
                 const response = await fetch(`${API_BASE_URL}/elections/${electionId}/`, {
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    }
+                    headers: { 'Authorization': `Bearer ${auth.accessToken}`, 'Content-Type': 'application/json' }
                 });
-
                 if (response.ok) {
-                    currentElection = await response.json();
-                    displayElectionHeader();
-                    displayElectionInfo();
-                    await loadCandidates();
-                    await checkVoteStatus();
-                } else {
-                    const error = await response.json();
-                    showAlert(error.error || 'Failed to load election', 'error');
-                }
-            } catch (error) {
-                console.error('Error loading election:', error);
-                showAlert('Network error. Please try again.', 'error');
-            }
+                    const election = await response.json();
+                    document.getElementById('electionTitle').textContent = election.title;
+                    document.getElementById('electionDescription').textContent = election.description;
+                    await loadCandidates(auth.accessToken);
+                } else { alert('Failed to load election details'); window.location.href = 'voter-dashboard.html'; }
+            } catch (error) { console.error('Error:', error); alert('Network error'); }
         }
 
-        // Display election header
-        function displayElectionHeader() {
-            const header = document.getElementById('electionHeader');
-            const statusClass = `status-${currentElection.status}`;
-            const startDate = new Date(currentElection.start_date).toLocaleDateString();
-            const endDate = new Date(currentElection.end_date).toLocaleDateString();
-
-            header.innerHTML = `
-                <div class="header-content">
-                    <span class="election-status ${statusClass}">${currentElection.status}</span>
-                    <h1>${currentElection.title}</h1>
-                    <div class="election-location">📍 ${currentElection.location}</div>
-                    <p style="opacity: 0.95; line-height: 1.7;">${currentElection.description}</p>
-                    <div class="election-meta">
-                        <div class="meta-item">
-                            <span class="meta-number">${currentElection.candidate_count}</span>
-                            <span class="meta-label">Candidates</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-number">${currentElection.total_votes}</span>
-                            <span class="meta-label">Votes Cast</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-number">${startDate}</span>
-                            <span class="meta-label">Start Date</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-number">${endDate}</span>
-                            <span class="meta-label">End Date</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Display election info
-        function displayElectionInfo() {
-            const infoDiv = document.getElementById('electionInfo');
-            const startDate = new Date(currentElection.start_date).toLocaleString();
-            const endDate = new Date(currentElection.end_date).toLocaleString();
-
-            infoDiv.innerHTML = `
-                <div class="info-item">
-                    <div class="info-icon">📅</div>
-                    <div class="info-text">
-                        <div class="info-label">Start Date</div>
-                        <div class="info-value">${startDate}</div>
-                    </div>
-                </div>
-                <div class="info-item">
-                    <div class="info-icon">⏰</div>
-                    <div class="info-text">
-                        <div class="info-label">End Date</div>
-                        <div class="info-value">${endDate}</div>
-                    </div>
-                </div>
-                <div class="info-item">
-                    <div class="info-icon">🏛️</div>
-                    <div class="info-text">
-                        <div class="info-label">Status</div>
-                        <div class="info-value">${currentElection.status.toUpperCase()}</div>
-                    </div>
-                </div>
-                <div class="info-item">
-                    <div class="info-icon">📍</div>
-                    <div class="info-text">
-                        <div class="info-label">Location</div>
-                        <div class="info-value">${currentElection.location}</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Load candidates
-        async function loadCandidates() {
-            const auth = checkAuth();
-            if (!auth) return;
-
+        async function loadCandidates(accessToken) {
             try {
                 const response = await fetch(`${API_BASE_URL}/elections/${electionId}/candidates/`, {
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    }
+                    headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
                 });
-
-                if (response.ok) {
-                    candidates = await response.json();
-                    displayCandidates();
-                    
-                    document.getElementById('loadingSection').style.display = 'none';
-                    document.getElementById('mainContent').style.display = 'block';
-                } else {
-                    showAlert('Failed to load candidates', 'error');
-                }
-            } catch (error) {
-                console.error('Error loading candidates:', error);
-                showAlert('Network error. Please try again.', 'error');
-            }
+                if (response.ok) { const candidates = await response.json(); displayCandidates(candidates); }
+            } catch (error) { console.error('Error loading candidates:', error); }
         }
 
-        // Display candidates
-        function displayCandidates() {
-            const container = document.getElementById('candidatesList');
-            
-            container.innerHTML = candidates.map(candidate => {
+        function displayCandidates(candidates) {
+            const grid = document.getElementById('candidatesGrid');
+            if (candidates.length === 0) { grid.innerHTML = '<p style="text-align: center; padding: 3rem; color: #64748b;">No candidates available</p>'; return; }
+            grid.innerHTML = candidates.map(candidate => {
                 const initial = candidate.name.charAt(0).toUpperCase();
-                
-                const partySymbol = candidate.party_symbol 
-                ? `<img src="${candidate.party_symbol}" class="party-symbol-small" alt="${candidate.party_name}">`
-                : '🏛️';
-                
-            const partyDisplay = candidate.party_name 
-            ? `${partySymbol} ${candidate.party_name}`
-            : `🏛️ ${candidate.party || 'Independent'}`;
-            return `
-            <div class="candidate-card" onclick="selectCandidate(${candidate.id})">
-                <div class="vote-badge">✓</div>
-                <div class="candidate-header">
-                    <div class="candidate-avatar">${initial}</div>
-                    <div class="candidate-info">
-                        <div class="candidate-name">${candidate.name}</div>
-                        <div class="candidate-party">${partyDisplay}</div>
-                        ${candidate.party_leader ? `
-                        <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.3rem;">
-                            👤 Leader: ${candidate.party_leader}
+                return `<div class="candidate-card" onclick="openCandidateModal(${candidate.id})">
+                    <div class="candidate-header">
+                        <div class="candidate-avatar">${initial}</div>
+                        <div class="candidate-info">
+                            <h3>${candidate.name}</h3>
+                            <div class="candidate-party">${candidate.party_name || candidate.party}</div>
                         </div>
-                    ` : ''}
-            </div>
-        </div>
-        <!-- rest of candidate card -->
-    </div>
-`;
+                    </div>
+                    ${candidate.bio ? `<p style="color: #64748b; line-height: 1.6; margin-bottom: 1rem;">${candidate.bio.substring(0, 150)}...</p>` : ''}
+                    <button class="btn-vote" onclick="event.stopPropagation(); openCandidateModal(${candidate.id})">View Details & Vote</button>
+                </div>`;
             }).join('');
         }
 
-        // Select candidate
-        function selectCandidate(candidateId) {
-            if (currentElection.status !== 'ongoing') {
-                showAlert('Voting is not currently open for this election', 'error');
-                return;
-            }
-
-            selectedCandidate = candidates.find(c => c.id === candidateId);
-            
-            // Update UI
-            document.querySelectorAll('.candidate-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            event.currentTarget.classList.add('selected');
-
-            // Update vote button
-            const voteBtn = document.getElementById('voteBtn');
-            voteBtn.disabled = false;
-            voteBtn.textContent = `Vote for ${selectedCandidate.name}`;
-            voteBtn.onclick = openModal;
-        }
-
-        // Check vote status
-        async function checkVoteStatus() {
+        async function openCandidateModal(candidateId) {
+            selectedCandidate = candidateId;
+            const modal = document.getElementById('candidateModal');
+            const modalBody = document.getElementById('modalBody');
+            modal.classList.add('active');
+            modalBody.innerHTML = '<div class="loading-popup"><div class="spinner"></div><p>Loading candidate details...</p></div>';
             const auth = checkAuth();
             if (!auth) return;
-
             try {
-                const response = await fetch(`${API_BASE_URL}/elections/${electionId}/my-vote/`, {
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    }
+                const response = await fetch(`${API_BASE_URL}/candidates/${candidateId}/full-details/`, {
+                    headers: { 'Authorization': `Bearer ${auth.accessToken}`, 'Content-Type': 'application/json' }
                 });
+                if (response.ok) { const data = await response.json(); displayCandidateDetails(data); }
+                else { modalBody.innerHTML = '<div style="text-align: center; padding: 3rem; color: #dc2626;"><h3>Failed to load candidate details</h3><p style="margin-top: 1rem; color: #64748b;">Please try again later.</p></div>'; }
+            } catch (error) { console.error('Error:', error); modalBody.innerHTML = '<div style="text-align: center; padding: 3rem; color: #dc2626;"><h3>Network Error</h3><p style="margin-top: 1rem; color: #64748b;">Please check your connection and try again.</p></div>'; }
+        }
 
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.has_voted) {
-                        showAlert(`You have already voted for ${data.vote.candidate_name}`, 'info');
-                        disableVoting();
-                    }
-                }
-            } catch (error) {
-                console.error('Error checking vote status:', error);
+        function displayCandidateDetails(data) {
+            currentCandidateData = data;
+            const initial = data.name.charAt(0).toUpperCase();
+            document.getElementById('modalAvatar').textContent = initial;
+            document.getElementById('modalCandidateName').textContent = data.name;
+            document.getElementById('modalCandidateParty').textContent = data.party ? data.party.party_name : 'Independent';
+            
+            // Enable Vote Now button after content loads
+            const voteBtn = document.getElementById('voteNowBtn');
+            voteBtn.disabled = false;
+            voteBtn.style.cursor = 'pointer';
+            
+            let content = '';
+            if (data.bio) content += `<div class="detail-section"><h3 class="section-title">📖 Biography</h3><p class="info-value">${data.bio}</p></div>`;
+            if (data.manifesto) content += `<div class="detail-section"><h3 class="section-title">📜 Election Manifesto</h3><p class="info-value">${data.manifesto}</p></div>`;
+            if (data.party) {
+                content += `<div class="detail-section"><h3 class="section-title">🏛️ Party Information</h3><div class="party-info-grid">`;
+                content += data.party.symbol ? `<img src="${data.party.symbol}" alt="${data.party.party_name}" class="party-symbol">` : `<div class="party-symbol" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">${data.party.party_name.charAt(0)}</div>`;
+                content += `<div class="party-details"><div class="info-item"><div class="info-label">Party Name</div><div class="info-value">${data.party.party_name}</div></div>`;
+                if (data.party.leader_name) content += `<div class="info-item"><div class="info-label">Party Leader</div><div class="info-value">${data.party.leader_name}</div></div>`;
+                if (data.party.started_at) content += `<div class="info-item"><div class="info-label">Established</div><div class="info-value">${new Date(data.party.started_at).getFullYear()}</div></div>`;
+                if (data.party.party_bio) content += `<div class="info-item"><div class="info-label">About Party</div><div class="info-value">${data.party.party_bio}</div></div>`;
+                content += `</div></div></div>`;
             }
+            if (data.party_promises && data.party_promises.length > 0) {
+                content += `<div class="detail-section"><h3 class="section-title">✅ Party Promises for This Election</h3><div class="promises-list">`;
+                content += data.party_promises.map(p => `<div class="promise-item">${p.promise}</div>`).join('');
+                content += `</div></div>`;
+            } else if (data.party) content += `<div class="detail-section"><h3 class="section-title">✅ Party Promises for This Election</h3><p style="color: #64748b; text-align: center; padding: 1rem;">No specific promises available for this election yet.</p></div>`;
+            document.getElementById('modalBody').innerHTML = content;
         }
 
-        // Disable voting
-        function disableVoting() {
-            const voteBtn = document.getElementById('voteBtn');
+        function closeModal() { 
+            document.getElementById('candidateModal').classList.remove('active'); 
+            selectedCandidate = null; 
+            currentCandidateData = null;
+            const voteBtn = document.getElementById('voteNowBtn');
             voteBtn.disabled = true;
-            voteBtn.textContent = 'Already Voted';
-            
-            document.querySelectorAll('.candidate-card').forEach(card => {
-                card.style.pointerEvents = 'none';
-                card.style.opacity = '0.6';
-            });
+            voteBtn.style.cursor = 'not-allowed';
         }
 
-        // Open confirmation modal
-        function openModal() {
-            if (!selectedCandidate) return;
-            
-            document.getElementById('confirmCandidateName').textContent = selectedCandidate.name;
-            document.getElementById('confirmCandidateParty').textContent = selectedCandidate.party;
+        function showConfirmVote() {
+            if (!currentCandidateData) return;
+            document.getElementById('confirmCandidateName').textContent = currentCandidateData.name;
+            document.getElementById('confirmCandidateParty').textContent = currentCandidateData.party ? currentCandidateData.party.party_name : 'Independent';
             document.getElementById('confirmModal').classList.add('active');
         }
 
-        // Close modal
-        function closeModal() {
+        function closeConfirmModal() {
             document.getElementById('confirmModal').classList.remove('active');
         }
 
-        // Submit vote
-        async function submitVote() {
+        async function confirmVote() {
+            if (!selectedCandidate) return;
             const auth = checkAuth();
             if (!auth) return;
-
-            closeModal();
-            document.getElementById('loadingSection').style.display = 'block';
-            document.getElementById('mainContent').style.display = 'none';
-
+            
+            const confirmBtn = document.getElementById('confirmVoteBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Processing...';
+            
             try {
                 const response = await fetch(`${API_BASE_URL}/elections/${electionId}/vote/`, {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        candidate: selectedCandidate.id
-                    })
+                    headers: { 'Authorization': `Bearer ${auth.accessToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate: selectedCandidate })
                 });
-
-                const data = await response.json();
-
-                document.getElementById('loadingSection').style.display = 'none';
-
+                
                 if (response.ok) {
-                    document.getElementById('successModal').classList.add('active');
-                } else {
-                    document.getElementById('mainContent').style.display = 'block';
-                    showAlert(data.error || 'Failed to cast vote. Please try again.', 'error');
+                    closeConfirmModal();
+                    closeModal();
+                    showSuccessModal();
+                } else { 
+                    const error = await response.json();
+                    
+                    // Check if already voted error
+                    if (error.error && error.error.toLowerCase().includes('already voted')) {
+                        closeConfirmModal();
+                        closeModal();
+                        showErrorModal();
+                    } else {
+                        alert(error.error || 'Failed to cast vote');
+                        confirmBtn.disabled = false; 
+                        confirmBtn.textContent = 'Yes, Cast My Vote';
+                    }
                 }
-            } catch (error) {
-                document.getElementById('loadingSection').style.display = 'none';
-                document.getElementById('mainContent').style.display = 'block';
-                console.error('Error submitting vote:', error);
-                showAlert('Network error. Please try again.', 'error');
+            } catch (error) { 
+                console.error('Error:', error); 
+                alert('Network error. Please try again.'); 
+                confirmBtn.disabled = false; 
+                confirmBtn.textContent = 'Yes, Cast My Vote'; 
             }
         }
 
-        // Initialize
-        window.addEventListener('DOMContentLoaded', () => {
-            if (!electionId) {
-                showAlert('Invalid election ID', 'error');
-                setTimeout(() => {
-                    window.location.href = 'voter-dashboard.html';
-                }, 2000);
-                return;
-            }
+        function showSuccessModal() {
+            document.getElementById('successModal').classList.add('active');
+            setTimeout(() => {
+                window.location.href = 'voter-my-votes.html';
+            }, 3000);
+        }
 
-            loadElectionDetails();
-        });
+        function showErrorModal() {
+            document.getElementById('errorModal').classList.add('active');
+        }
+
+        function closeErrorModal() {
+            document.getElementById('errorModal').classList.remove('active');
+            window.location.href = 'voter-dashboard.html';
+        }
+
+        document.getElementById('candidateModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+        window.addEventListener('DOMContentLoaded', loadElectionDetails);
     </script>
 </body>
 </html>

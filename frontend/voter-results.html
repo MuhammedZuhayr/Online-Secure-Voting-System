@@ -5,466 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Election Results - VoteSecure</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-blue: #1e3a8a;
-            --primary-red: #dc2626;
-            --dark-navy: #0f172a;
-            --light-gray: #f8fafc;
-        }
-
-        body {
-            font-family: 'Inter', 'Segoe UI', sans-serif;
-            background: var(--light-gray);
-        }
-
-        .navbar {
-            background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-icon {
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, var(--primary-red), #ef4444);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: 900;
-            color: var(--dark-navy);
-        }
-
-        .btn-back {
-            padding: 0.7rem 1.5rem;
-            background: var(--light-gray);
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            color: var(--dark-navy);
-            text-decoration: none;
-            font-weight: 700;
-            transition: all 0.3s;
-        }
-
-        .btn-back:hover {
-            background: #e2e8f0;
-        }
-
-        .main-container {
-            max-width: 1200px;
-            margin: 100px auto 2rem;
-            padding: 0 2rem;
-        }
-
-        .results-header {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            border-radius: 20px;
-            padding: 3rem;
-            color: white;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-
-        .results-header h1 {
-            font-size: 2.5rem;
-            font-weight: 900;
-            margin-bottom: 0.5rem;
-        }
-
-        .election-info {
-            opacity: 0.95;
-            font-size: 1.1rem;
-        }
-
-        .winner-card {
-            background: white;
-            border-radius: 20px;
-            padding: 3rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            border: 3px solid #10b981;
-        }
-
-        .winner-badge {
-            display: inline-block;
-            background: #10b981;
-            color: white;
-            padding: 0.6rem 1.5rem;
-            border-radius: 50px;
-            font-weight: 800;
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1.5rem;
-        }
-
-        .winner-content {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .winner-avatar {
-            width: 120px;
-            height: 120px;
-            background: linear-gradient(135deg, var(--primary-blue), #3b82f6);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3.5rem;
-            color: white;
-            font-weight: 900;
-        }
-
-        .winner-details h2 {
-            font-size: 2.5rem;
-            color: var(--dark-navy);
-            font-weight: 900;
-            margin-bottom: 0.5rem;
-        }
-
-        .winner-party {
-            font-size: 1.2rem;
-            color: #64748b;
-            margin-bottom: 1rem;
-        }
-
-        .winner-stats {
-            display: flex;
-            gap: 2rem;
-            margin-top: 1rem;
-        }
-
-        .stat {
-            background: var(--light-gray);
-            padding: 1rem 1.5rem;
-            border-radius: 10px;
-        }
-
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 900;
-            color: #10b981;
-            display: block;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: #64748b;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .results-section {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            color: var(--dark-navy);
-            font-weight: 900;
-            margin-bottom: 2rem;
-        }
-
-        .candidate-result {
-            background: var(--light-gray);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        .rank {
-            width: 50px;
-            height: 50px;
-            background: var(--primary-blue);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 900;
-        }
-
-        .candidate-info h3 {
-            font-size: 1.3rem;
-            color: var(--dark-navy);
-            font-weight: 800;
-            margin-bottom: 0.3rem;
-        }
-
-        .candidate-party-text {
-            color: #64748b;
-            font-weight: 600;
-        }
-
-        .vote-info {
-            text-align: right;
-        }
-
-        .votes {
-            font-size: 2rem;
-            font-weight: 900;
-            color: var(--dark-navy);
-        }
-
-        .percentage {
-            font-size: 1.1rem;
-            color: #10b981;
-            font-weight: 700;
-        }
-
-        .vote-bar {
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 1rem;
-        }
-
-        .party-symbol-result {
-            width: 35px;
-            height: 35px;
-            object-fit: contain;
-            margin-right: 10px;
-            border-radius: 6px;
-        }
-
-        .vote-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #10b981, #059669);
-            border-radius: 10px;
-            transition: width 1s ease;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 4rem;
-        }
-
-        .spinner {
-            border: 4px solid #f3f4f6;
-            border-top: 4px solid #10b981;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        @media (max-width: 768px) {
-            .winner-content {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .winner-avatar {
-                margin: 0 auto;
-            }
-
-            .winner-stats {
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
-            .candidate-result {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .vote-info {
-                text-align: center;
-            }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #1e3a8a; --primary-red: #dc2626; --dark-navy: #0f172a; --light-gray: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--light-gray); }
+        
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: fixed; width: 100%; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary-red), #ef4444); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .logo-text { font-size: 1.5rem; font-weight: 900; color: var(--dark-navy); }
+        .btn-logout { padding: 0.6rem 1.5rem; background: var(--primary-red); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        
+        .main-container { max-width: 1400px; margin: 100px auto 2rem; padding: 0 2rem; }
+        .back-button { display: inline-flex; align-items: center; gap: 8px; color: var(--primary-blue); text-decoration: none; font-weight: 700; margin-bottom: 1.5rem; padding: 0.7rem 1.5rem; background: white; border-radius: 10px; }
+        
+        .loading { text-align: center; padding: 4rem; }
+        .spinner { border: 4px solid #f3f4f6; border-top: 4px solid var(--primary-red); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* ONGOING ELECTION MODAL */
+        .ongoing-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 3000; align-items: center; justify-content: center; }
+        .ongoing-modal.active { display: flex; }
+        .ongoing-content { background: white; border-radius: 20px; padding: 3rem; max-width: 500px; width: 90%; text-align: center; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .ongoing-icon { width: 100px; height: 100px; background: linear-gradient(135deg, #f59e0b, #d97706); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin: 0 auto 1.5rem; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        
+        .ongoing-content h3 { font-size: 2rem; color: var(--dark-navy); margin-bottom: 1rem; font-weight: 900; }
+        .ongoing-content p { color: #64748b; font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.6; }
+        
+        .ongoing-highlight { background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 12px; font-weight: 600; margin-bottom: 2rem; border-left: 4px solid #f59e0b; }
+        
+        .btn-ongoing-ok { padding: 1rem 3rem; background: var(--primary-blue); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; text-transform: uppercase; transition: all 0.3s; }
+        .btn-ongoing-ok:hover { background: var(--dark-navy); transform: translateY(-2px); }
+        
+        .results-content { display: none; }
     </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <div class="logo">
-                <div class="logo-icon">🗳️</div>
-                <div class="logo-text">VOTESECURE</div>
-            </div>
-            <a href="voter-dashboard.html" class="btn-back">← Back to Dashboard</a>
+            <div class="logo"><div class="logo-icon">🗳️</div><div class="logo-text">VOTESECURE</div></div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
         </div>
     </nav>
 
     <div class="main-container">
+        <a href="voter-dashboard.html" class="back-button">← Back to Dashboard</a>
+
         <div id="loadingSection" class="loading">
             <div class="spinner"></div>
             <p>Loading results...</p>
         </div>
 
-        <div id="resultsContent" style="display: none;">
-            <div class="results-header">
-                <h1 id="electionTitle">Election Results</h1>
-                <div class="election-info" id="electionInfo"></div>
-            </div>
+        <div id="resultsContent" class="results-content">
+            <!-- Results will be loaded here -->
+        </div>
+    </div>
 
-            <div class="winner-card" id="winnerCard">
-                <!-- Winner will be loaded here -->
+    <!-- ONGOING ELECTION MODAL -->
+    <div id="ongoingModal" class="ongoing-modal">
+        <div class="ongoing-content">
+            <div class="ongoing-icon">⏳</div>
+            <h3>Election Still Ongoing!</h3>
+            <p>Results are not available yet. The election is currently in progress.</p>
+            <div class="ongoing-highlight">
+                📊 Results will be available after the election ends
             </div>
-
-            <div class="results-section">
-                <h2 class="section-title">📊 Complete Results</h2>
-                <div id="candidateResults">
-                    <!-- All candidates will be loaded here -->
-                </div>
-            </div>
+            <button class="btn-ongoing-ok" onclick="closeOngoingModal()">OK, Got It</button>
         </div>
     </div>
 
     <script>
+        console.log('🚀 voter-results.html LOADED - NEW VERSION');
+        
         const API_BASE_URL = 'http://localhost:8000/myapp';
         const urlParams = new URLSearchParams(window.location.search);
         const electionId = urlParams.get('id');
 
         function checkAuth() {
             const accessToken = localStorage.getItem('access_token');
-            if (!accessToken) {
-                window.location.href = 'login.html';
-                return null;
-            }
+            if (!accessToken) { window.location.href = 'login.html'; return null; }
             return { accessToken };
         }
 
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
         async function loadResults() {
+            console.log('📊 loadResults() called');
+            console.log('🔑 Election ID:', electionId);
+            
             const auth = checkAuth();
             if (!auth) return;
 
             if (!electionId) {
-                alert('Invalid election ID');
-                window.location.href = 'voter-dashboard.html';
+                console.log('❌ No election ID found - showing modal');
+                showOngoingModal();
                 return;
             }
 
             try {
+                console.log('🌐 Fetching results from API...');
                 const response = await fetch(`${API_BASE_URL}/elections/${electionId}/results/`, {
-                    headers: {
-                        'Authorization': `Bearer ${auth.accessToken}`,
-                        'Content-Type': 'application/json'
-                    }
+                    headers: { 'Authorization': `Bearer ${auth.accessToken}`, 'Content-Type': 'application/json' }
                 });
 
+                console.log('📡 Response status:', response.status);
+                document.getElementById('loadingSection').style.display = 'none';
+
                 if (response.ok) {
+                    console.log('✅ Response OK - displaying results');
                     const data = await response.json();
                     displayResults(data);
                 } else {
-                    const error = await response.json();
-                    alert(error.error || 'Results not available yet');
-                    window.location.href = 'voter-dashboard.html';
+                    console.log('⚠️ Response NOT OK - showing modal');
+                    const errorData = await response.json();
+                    console.log('Error data:', errorData);
+                    showOngoingModal();
                 }
             } catch (error) {
-                console.error('Error:', error);
-                alert('Failed to load results');
+                console.error('❌ Catch block - Error:', error);
+                document.getElementById('loadingSection').style.display = 'none';
+                showOngoingModal();
             }
+        }
+
+        function showOngoingModal() {
+            console.log('🟠 showOngoingModal() CALLED');
+            const modal = document.getElementById('ongoingModal');
+            console.log('Modal element:', modal);
+            if (modal) {
+                modal.classList.add('active');
+                console.log('✅ Modal should be visible now');
+            } else {
+                console.error('❌ MODAL ELEMENT NOT FOUND!');
+            }
+        }
+
+        function closeOngoingModal() {
+            console.log('🔴 closeOngoingModal() called');
+            document.getElementById('ongoingModal').classList.remove('active');
+            window.location.href = 'voter-dashboard.html';
         }
 
         function displayResults(data) {
-            document.getElementById('loadingSection').style.display = 'none';
+            console.log('📈 Displaying results:', data);
             document.getElementById('resultsContent').style.display = 'block';
-
-            document.getElementById('electionTitle').textContent = data.title;
-            document.getElementById('electionInfo').textContent = `${data.location} • Total Votes: ${data.total_votes}`;
-
-            // Display winner
-            if (data.winner) {
-                const initial = data.winner.name.charAt(0).toUpperCase();
-                document.getElementById('winnerCard').innerHTML = `
-                    <div class="winner-badge">🏆 WINNER</div>
-                    <div class="winner-content">
-                        <div class="winner-avatar">${initial}</div>
-                        <div class="winner-details">
-                            <h2>${data.winner.name}</h2>
-                            <div class="winner-party">🏛️ ${data.winner.party}</div>
-                            <div class="winner-stats">
-                                <div class="stat">
-                                    <span class="stat-number">${data.winner.vote_count}</span>
-                                    <span class="stat-label">Votes</span>
-                                </div>
-                                <div class="stat">
-                                    <span class="stat-number">${data.winner.vote_percentage}%</span>
-                                    <span class="stat-label">Vote Share</span>
-                                </div>
-                                <div class="stat">
-                                    <span class="stat-number">+${data.winner.vote_difference}</span>
-                                    <span class="stat-label">Lead</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            // Display all candidates
-            const resultsHTML = data.candidates.map((candidate, index) => {
-                const initial = candidate.name.charAt(0).toUpperCase();
-                const partySymbol = candidate.party_symbol 
-                    ? `<img src="${candidate.party_symbol}" class="party-symbol-result" alt="${candidate.party_name}">`
-                    : '';
-                
-            return `
-                <div class="candidate-result">
-                    <div class="rank">#${index + 1}</div>
-                    <div class="candidate-info">
-                        <h3>${candidate.name}</h3>
-                        <div class="candidate-party-text">
-                            ${partySymbol}
-                            🏛️ ${candidate.party_name || candidate.party || 'Independent'}
-                        </div>
-                        <!-- rest of card -->
-                    </div>
-                </div>
+            document.getElementById('resultsContent').innerHTML = `
+                <h1>${data.title}</h1>
+                <p>Winner: ${data.winner ? data.winner.name : 'No winner yet'}</p>
             `;
-        }).join('');
-
-            document.getElementById('candidateResults').innerHTML = resultsHTML;
         }
 
-        window.addEventListener('DOMContentLoaded', loadResults);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeOngoingModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🎬 DOMContentLoaded - starting loadResults()');
+            loadResults();
+        });
     </script>
 </body>
 </html>

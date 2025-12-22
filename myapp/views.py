@@ -347,13 +347,16 @@ def admin_candidate_list(request):
     # Optional filters
     election_filter = request.query_params.get('election', None)
     party_filter = request.query_params.get('party', None)
+    party_id_filter = request.query_params.get('party_id', None)  # ADD THIS
     
     if election_filter:
         candidates = candidates.filter(election_id=election_filter)
     if party_filter:
         candidates = candidates.filter(party__icontains=party_filter)
+    if party_id_filter:  # ADD THIS BLOCK
+        candidates = candidates.filter(party_ref_id=party_id_filter)
     
-    serializer = CandidateSerializer(candidates, many=True)
+    serializer = CandidateSerializer(candidates, many=True, context={'request': request})
     return Response(serializer.data)
 
 
@@ -677,3 +680,89 @@ def delete_party_promise(request, pk):
         return Response({'message': 'Promise deleted'}, status=status.HTTP_204_NO_CONTENT)
     except PartyPromise.DoesNotExist:
         return Response({'error': 'Promise not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+# myapp/views.py - ADD THIS NEW VIEW
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def candidate_full_details(request, pk):
+    """
+    Get complete candidate details including party info and promises
+    Used for the voting popup
+    """
+    try:
+        candidate = Candidate.objects.select_related('election', 'party_ref').get(pk=pk)
+        
+        # Check location match for authenticated users
+        if request.user.is_authenticated and hasattr(request.user, 'profile'):
+            user_location = request.user.profile.location
+            if user_location and candidate.election.location.lower() != user_location.lower():
+                return Response({
+                    'error': 'This candidate is not available in your location'
+                }, status=status.HTTP_403_FORBIDDEN)
+        
+        # Build response data
+        response_data = {
+            'id': candidate.id,
+            'name': candidate.name,
+            'bio': candidate.bio,
+            'manifesto': candidate.manifesto,
+            'vote_count': candidate.vote_count,
+            'symbol': request.build_absolute_uri(candidate.symbol.url) if candidate.symbol else None,
+            
+            # Election info
+            'election': {
+                'id': candidate.election.id,
+                'title': candidate.election.title,
+                'description': candidate.election.description,
+                'location': candidate.election.location,
+                'start_date': candidate.election.start_date,
+                'end_date': candidate.election.end_date,
+                'status': candidate.election.status
+            },
+            
+            # Party info
+            'party': None,
+            'party_promises': []
+        }
+        
+        # Add party details if exists
+        if candidate.party_ref:
+            party = candidate.party_ref
+            response_data['party'] = {
+                'id': party.id,
+                'party_name': party.party_name,
+                'party_bio': party.party_bio,
+                'leader_name': party.leader_name,
+                'started_at': party.started_at,
+                'symbol': request.build_absolute_uri(party.symbol.url) if party.symbol else None
+            }
+            
+            # Get party promises for this election
+            promises = PartyPromise.objects.filter(
+                party=party,
+                election=candidate.election
+            )
+            
+            response_data['party_promises'] = [
+                {
+                    'id': p.id,
+                    'promise': p.promise,
+                    'created_at': p.created_at
+                }
+                for p in promises
+            ]
+        else:
+            # Fallback to old party text field
+            response_data['party'] = {
+                'party_name': candidate.party,
+                'party_bio': None,
+                'leader_name': None,
+                'started_at': None,
+                'symbol': None
+            }
+        
+        return Response(response_data)
+        
+    except Candidate.DoesNotExist:
+        return Response({'error': 'Candidate not found'}, status=status.HTTP_404_NOT_FOUND)
