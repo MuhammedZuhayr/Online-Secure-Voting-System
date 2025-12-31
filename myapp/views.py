@@ -1,5 +1,5 @@
 # myapp/views.py - COMPLETE VERSION
-
+from django.shortcuts import render
 from rest_framework import status, generics
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -766,3 +766,7 @@ def candidate_full_details(request, pk):
         
     except Candidate.DoesNotExist:
         return Response({'error': 'Candidate not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+def serve_page(request, page='index.html'):
+    """Serve any HTML page from templates"""
+    return render(request, page)

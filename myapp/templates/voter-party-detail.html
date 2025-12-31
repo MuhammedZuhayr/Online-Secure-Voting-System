@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Details - VoteSecure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --primary-red: #dc2626;
+            --dark-navy: #0f172a;
+            --light-gray: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--light-gray);
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-red), #ef4444);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-navy);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--dark-navy);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            background: var(--light-gray);
+            color: var(--primary-red);
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.5rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #b91c1c;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 100px auto 2rem;
+            padding: 0 2rem;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding: 0.7rem 1.5rem;
+            background: white;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .party-hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            color: white;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .party-symbol-large {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
+
+        .party-symbol-large img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .party-hero-info {
+            flex: 1;
+        }
+
+        .party-hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .party-leader-name {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 1rem;
+        }
+
+        .party-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--light-gray);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-navy);
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: var(--dark-navy);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .bio-text {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 12px;
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .candidates-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .candidate-card {
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-blue);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .candidate-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .candidate-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .candidate-info h3 {
+            font-size: 1.2rem;
+            color: var(--dark-navy);
+            margin-bottom: 0.3rem;
+        }
+
+        .candidate-election {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .candidate-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .candidate-stat {
+            text-align: center;
+        }
+
+        .candidate-stat-value {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary-blue);
+        }
+
+        .candidate-stat-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .promises-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .promises-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .promise-item {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-red);
+            transition: all 0.3s;
+        }
+
+        .promise-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .promise-election {
+            font-size: 0.85rem;
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .promise-text {
+            color: var(--dark-navy);
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .party-hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .party-stats {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .party-hero h1 {
+                font-size: 2rem;
+            }
+
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .party-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">🗳</div>
+                <div class="logo-text">VOTESECURE</div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="voter-dashboard.html">Dashboard</a></li>
+                <li><a href="voter-elections.html">Elections</a></li>
+                <li><a href="voter-parties.html" class="active">Parties</a></li>
+                <li><a href="voter-my-votes.html">My Votes</a></li>
+                <li><a href="voter-profile.html">Profile</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a href="voter-parties.html" class="back-button">← Back to Parties</a>
+
+        <div id="loadingSection" class="loading">
+            <div class="spinner"></div>
+            <p>Loading party details...</p>
+        </div>
+
+        <div id="partyContent" style="display: none;">
+            <!-- Party Hero Section -->
+            <div class="party-hero">
+                <div class="party-symbol-large" id="partySymbol">B</div>
+                <div class="party-hero-info">
+                    <h1 id="partyName">Loading...</h1>
+                    <div class="party-leader-name">👤 Leader: <span id="partyLeader">-</span></div>
+                    <div class="party-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="candidateCount">0</span>
+                            <span class="stat-label">Candidates</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="foundedYear">-</span>
+                            <span class="stat-label">Founded</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="promiseCount">0</span>
+                            <span class="stat-label">Promises</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- About Party -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-icon">📖</span>
+                        <h2 class="card-title">About the Party</h2>
+                    </div>
+                    <div class="bio-text" id="partyBio">
+                        Loading party information...
+                    </div>
+                </div>
+
+                <!-- Quick Info -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-icon">ℹ</span>
+                        <h2 class="card-title">Quick Info</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Party Name</div>
+                            <div class="info-value" id="partyNameInfo">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Leader</div>
+                            <div class="info-value" id="partyLeaderInfo">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Established</div>
+                            <div class="info-value" id="partyFounded">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total Candidates</div>
+                            <div class="info-value" id="candidateCountInfo">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidates Section -->
+            <div class="candidates-section">
+                <div class="card-header">
+                    <span class="card-icon">👥</span>
+                    <h2 class="card-title">Party Candidates</h2>
+                </div>
+                <div id="candidatesGrid" class="candidates-grid"></div>
+            </div>
+
+            <!-- Promises Section -->
+            <div class="promises-section">
+                <div class="card-header">
+                    <span class="card-icon">📋</span>
+                    <h2 class="card-title">Party Promises & Manifestos</h2>
+                </div>
+                <div id="promisesList" class="promises-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:8000/myapp'
+    : 'https://voting-system-abc123.onrender.com/myapp';  // ← Update this with YOUR actual URL
+        const partyId = new URLSearchParams(window.location.search).get('id');
+
+        function checkAuth() {
+            const accessToken = localStorage.getItem('access_token');
+            if (!accessToken) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return { accessToken };
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        async function loadPartyDetails() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            if (!partyId) {
+                alert('Party ID not found');
+                window.location.href = 'voter-parties.html';
+                return;
+            }
+
+            try {
+                // Load party details
+                const partyResponse = await fetch(`${API_BASE_URL}/parties/${partyId}/`, {
+                    headers: {
+                        'Authorization': `Bearer ${auth.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!partyResponse.ok) {
+                    throw new Error('Failed to load party details');
+                }
+
+                const party = await partyResponse.json();
+                displayPartyDetails(party);
+
+                // Load candidates for this party
+                await loadPartyCandidates(auth.accessToken);
+
+                // Load promises for this party
+                await loadPartyPromises(auth.accessToken);
+
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('partyContent').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading party details:', error);
+                alert('Failed to load party details');
+                window.location.href = 'voter-parties.html';
+            }
+        }
+
+        function displayPartyDetails(party) {
+            // Hero section
+            document.getElementById('partyName').textContent = party.party_name;
+            document.getElementById('partyLeader').textContent = party.leader_name || 'Not specified';
+            
+            // Party symbol
+            const symbolContainer = document.getElementById('partySymbol');
+            if (party.symbol) {
+                symbolContainer.innerHTML = `<img src="${party.symbol}" alt="${party.party_name}">`;
+            } else {
+                symbolContainer.textContent = party.party_name.charAt(0).toUpperCase();
+            }
+
+            // Stats
+            document.getElementById('candidateCount').textContent = party.candidate_count || 0;
+            document.getElementById('foundedYear').textContent = party.started_at 
+                ? new Date(party.started_at).getFullYear() 
+                : 'N/A';
+
+            // About section
+            document.getElementById('partyBio').textContent = party.party_bio || 'No information available about this party.';
+
+            // Quick info
+            document.getElementById('partyNameInfo').textContent = party.party_name;
+            document.getElementById('partyLeaderInfo').textContent = party.leader_name || 'Not specified';
+            document.getElementById('partyFounded').textContent = party.started_at 
+                ? new Date(party.started_at).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                })
+                : 'Not specified';
+            document.getElementById('candidateCountInfo').textContent = party.candidate_count || 0;
+        }
+
+        async function loadPartyCandidates(accessToken) {
+    try {
+        // FIXED: Use admin endpoint with party_id filter
+        const response = await fetch(`${API_BASE_URL}/admin/candidates/?party_id=${partyId}`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            const candidates = await response.json();
+            console.log('Candidates loaded for party:', candidates);
+            displayCandidates(candidates);
+        } else if (response.status === 403) {
+            // If user doesn't have admin access, try to get all elections and filter
+            console.log('Admin access denied, trying alternative method...');
+            await loadCandidatesAlternative(accessToken);
+        } else {
+            console.error('Failed to load candidates:', response.status);
+            displayCandidates([]);
+        }
+    } catch (error) {
+        console.error('Error loading candidates:', error);
+        displayCandidates([]);
+    }
+}
+
+// Alternative method: Load candidates from all elections and filter by party
+async function loadCandidatesAlternative(accessToken) {
+    try {
+        // Get all elections
+        const electionsResponse = await fetch(`${API_BASE_URL}/elections/`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!electionsResponse.ok) {
+            displayCandidates([]);
+            return;
+        }
+
+        const elections = await electionsResponse.json();
+        let allCandidates = [];
+
+        // Fetch candidates from each election
+        for (const election of elections) {
+            try {
+                const candidatesResponse = await fetch(
+                    `${API_BASE_URL}/elections/${election.id}/candidates/`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+
+                if (candidatesResponse.ok) {
+                    const candidates = await candidatesResponse.json();
+                    allCandidates = allCandidates.concat(candidates);
+                }
+            } catch (error) {
+                console.error(`Error loading candidates for election ${election.id}:`, error);
+            }
+        }
+
+        // Filter candidates by party_id
+        const partyCandidates = allCandidates.filter(c => {
+            const candidatePartyId = c.party_id || 
+                (c.party_ref && typeof c.party_ref === 'object' ? c.party_ref.id : c.party_ref);
+            return candidatePartyId == partyId;
+        });
+
+        console.log('Filtered candidates:', partyCandidates);
+        displayCandidates(partyCandidates);
+    } catch (error) {
+        console.error('Error in alternative candidate loading:', error);
+        displayCandidates([]);
+    }
+}
+
+        function displayCandidates(candidates) {
+            const container = document.getElementById('candidatesGrid');
+
+            if (candidates.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">👥</div>
+                        <p>No candidates registered for this party yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = candidates.map(candidate => {
+                const initial = candidate.name.charAt(0).toUpperCase();
+                return `
+                    <div class="candidate-card">
+                        <div class="candidate-header">
+                            <div class="candidate-avatar">${initial}</div>
+                            <div class="candidate-info">
+                                <h3>${candidate.name}</h3>
+                                <div class="candidate-election">${candidate.election_title}</div>
+                            </div>
+                        </div>
+                        ${candidate.bio ? `
+                            <div style="margin: 1rem 0; color: #64748b; font-size: 0.9rem; line-height: 1.5;">
+                                ${candidate.bio.substring(0, 100)}${candidate.bio.length > 100 ? '...' : ''}
+                            </div>
+                        ` : ''}
+                        <div class="candidate-stats">
+                            <div class="candidate-stat">
+                                <div class="candidate-stat-value">${candidate.vote_count || 0}</div>
+                                <div class="candidate-stat-label">Votes</div>
+                            </div>
+                            <div class="candidate-stat">
+                                <div class="candidate-stat-value">📍</div>
+                                <div class="candidate-stat-label">${candidate.election_location}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadPartyPromises(accessToken) {
+            try {
+                // Try the party-promises endpoint
+                const response = await fetch(`${API_BASE_URL}/party-promises/?party=${partyId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const promises = await response.json();
+                    console.log('Promises loaded:', promises);
+                    document.getElementById('promiseCount').textContent = promises.length;
+                    displayPromises(promises);
+                } else {
+                    console.error('Failed to load promises. Status:', response.status);
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    document.getElementById('promiseCount').textContent = 0;
+                    displayPromises([]);
+                }
+            } catch (error) {
+                console.error('Error loading promises:', error);
+                document.getElementById('promiseCount').textContent = 0;
+                displayPromises([]);
+            }
+        }
+
+        function displayPromises(promises) {
+            const container = document.getElementById('promisesList');
+
+            if (promises.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No promises or manifestos available for this party yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = promises.map(promise => `
+                <div class="promise-item">
+                    <div class="promise-election">📍 ${promise.election_title} - ${promise.election_location}</div>
+                    <div class="promise-text">${promise.promise}</div>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', loadPartyDetails);
+    </script>
+</body>
+</html>

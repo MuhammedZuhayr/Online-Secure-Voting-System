@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Promises - VoteSecure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #1e3a8a; --primary-red: #dc2626; --dark-navy: #0f172a; --light-gray: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--light-gray); display: flex; }
+        .sidebar { width: 280px; background: var(--dark-navy); min-height: 100vh; position: fixed; color: white; }
+        .sidebar-header { padding: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 50px; height: 50px; background: var(--primary-red); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+        .logo-text { font-size: 1.5rem; font-weight: 900; }
+        .menu-item { padding: 1rem 2rem; display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, 0.7); text-decoration: none; }
+        .menu-item.active { background: rgba(255, 255, 255, 0.1); color: white; border-left: 4px solid var(--primary-red); }
+        .main-content { margin-left: 280px; flex: 1; }
+        .top-bar { background: white; padding: 1.5rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .top-bar h1 { font-size: 1.8rem; color: var(--dark-navy); }
+        .btn-add { padding: 0.8rem 1.5rem; background: var(--primary-red); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .content-container { padding: 2rem; }
+        .promises-grid { display: grid; gap: 1.5rem; }
+        .promise-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid var(--primary-red); }
+        .promise-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem; }
+        .promise-meta { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .meta-badge { background: var(--light-gray); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+        .promise-text { color: var(--dark-navy); line-height: 1.6; margin-bottom: 1rem; }
+        .promise-actions { display: flex; gap: 0.5rem; }
+        .btn-edit, .btn-delete { padding: 0.5rem 1rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+        .btn-edit { background: var(--primary-blue); color: white; }
+        .btn-delete { background: var(--primary-red); color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 20px; padding: 2rem; max-width: 600px; width: 90%; }
+        .modal-header { margin-bottom: 1.5rem; }
+        .modal-header h2 { font-size: 1.5rem; color: var(--dark-navy); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: var(--dark-navy); font-weight: 700; margin-bottom: 0.5rem; }
+        .form-control { width: 100%; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; }
+        .form-control:focus { outline: none; border-color: var(--primary-blue); }
+        textarea.form-control { min-height: 150px; resize: vertical; }
+        .modal-actions { display: flex; gap: 1rem; }
+        .btn-modal { flex: 1; padding: 1rem; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .btn-modal-primary { background: var(--primary-red); color: white; }
+        .btn-modal-secondary { background: var(--light-gray); color: var(--dark-navy); }
+        .empty-state { text-align: center; padding: 4rem; color: #64748b; }
+        .loading { text-align: center; padding: 3rem; }
+        .spinner { border: 4px solid #f3f4f6; border-top: 4px solid var(--primary-red); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><div class="logo"><div class="logo-icon">🗳</div><div class="logo-text">VOTESECURE</div></div></div>
+        <nav>
+            <a href="admin-dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="admin-elections.html" class="menu-item">🗳️ Elections</a>
+            <a href="admin-candidates.html" class="menu-item">👥 Candidates</a>
+            <a href="admin-parties.html" class="menu-item">🏛️ Parties</a>
+            <a href="admin-party-promises.html" class="menu-item active">📋 Party Promises</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>📋 Party Promises Management</h1>
+            <button class="btn-add" onclick="openAddModal()">+ Add Promise</button>
+        </div>
+
+        <div class="content-container">
+            <div id="loadingSection" class="loading">
+                <div class="spinner"></div>
+                <p>Loading promises...</p>
+            </div>
+            <div id="promisesGrid" class="promises-grid" style="display: none;"></div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>No Party Promises Yet</h3>
+                <p>Click "Add Promise" to create party promises for elections</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Modal -->
+    <div id="promiseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Party Promise</h2>
+            </div>
+            <form id="promiseForm">
+                <div class="form-group">
+                    <label>Election <span style="color: red;">*</span></label>
+                    <select id="electionSelect" class="form-control" required>
+                        <option value="">Select Election...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Party <span style="color: red;">*</span></label>
+                    <select id="partySelect" class="form-control" required>
+                        <option value="">Select Party...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Promise/Manifesto <span style="color: red;">*</span></label>
+                    <textarea id="promiseText" class="form-control" placeholder="Enter the party's promise for this election..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal btn-modal-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-modal btn-modal-primary" id="submitBtn">Save Promise</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:8000/myapp'
+    : 'https://voting-system-abc123.onrender.com/myapp';  // ← Update this with YOUR actual URL
+        let currentEditId = null;
+
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!token || !user || user.role !== 'Admin') {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return { token };
+        }
+
+        async function loadPromises() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/party-promises/`, {
+                    headers: { 'Authorization': `Bearer ${auth.token}` }
+                });
+
+                if (response.ok) {
+                    const promises = await response.json();
+                    displayPromises(promises);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+
+            document.getElementById('loadingSection').style.display = 'none';
+        }
+
+        function displayPromises(promises) {
+            const grid = document.getElementById('promisesGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (promises.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            grid.innerHTML = promises.map(p => `
+                <div class="promise-card">
+                    <div class="promise-header">
+                        <div>
+                            <div class="promise-meta">
+                                <span class="meta-badge">🏛️ ${p.party_name}</span>
+                                <span class="meta-badge">🗳️ ${p.election_title}</span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: #64748b;">📍 ${p.election_location}</div>
+                        </div>
+                    </div>
+                    <div class="promise-text">${p.promise}</div>
+                    <div class="promise-actions">
+                        <button class="btn-edit" onclick="editPromise(${p.id})">Edit</button>
+                        <button class="btn-delete" onclick="deletePromise(${p.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function openAddModal() {
+            currentEditId = null;
+            document.getElementById('modalTitle').textContent = 'Add Party Promise';
+            document.getElementById('promiseForm').reset();
+            await loadDropdowns();
+            document.getElementById('promiseModal').classList.add('active');
+        }
+
+        async function loadDropdowns() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            // Load elections
+            const electionsRes = await fetch(`${API_BASE_URL}/admin/elections/`, {
+                headers: { 'Authorization': `Bearer ${auth.token}` }
+            });
+            const elections = await electionsRes.json();
+            document.getElementById('electionSelect').innerHTML = '<option value="">Select Election...</option>' +
+                elections.map(e => `<option value="${e.id}">${e.title} (${e.location})</option>`).join('');
+
+            // Load parties
+            const partiesRes = await fetch(`${API_BASE_URL}/parties/`, {
+                headers: { 'Authorization': `Bearer ${auth.token}` }
+            });
+            const parties = await partiesRes.json();
+            document.getElementById('partySelect').innerHTML = '<option value="">Select Party...</option>' +
+                parties.map(p => `<option value="${p.id}">${p.party_name}</option>`).join('');
+        }
+
+        function closeModal() {
+            document.getElementById('promiseModal').classList.remove('active');
+        }
+
+        document.getElementById('promiseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const auth = checkAuth();
+            if (!auth) return;
+
+            const data = {
+                election: parseInt(document.getElementById('electionSelect').value),
+                party: parseInt(document.getElementById('partySelect').value),
+                promise: document.getElementById('promiseText').value
+            };
+
+            const url = currentEditId 
+                ? `${API_BASE_URL}/party-promises/${currentEditId}/update/`
+                : `${API_BASE_URL}/party-promises/create/`;
+
+            const method = currentEditId ? 'PATCH' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Authorization': `Bearer ${auth.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Promise saved successfully!');
+                    closeModal();
+                    loadPromises();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Failed to save promise');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error');
+            }
+        });
+
+        async function deletePromise(id) {
+            if (!confirm('Are you sure you want to delete this promise?')) return;
+
+            const auth = checkAuth();
+            if (!auth) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/party-promises/${id}/delete/`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${auth.token}` }
+                });
+
+                if (response.ok) {
+                    alert('Promise deleted!');
+                    loadPromises();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadPromises);
+    </script>
+</body>
+</html>
