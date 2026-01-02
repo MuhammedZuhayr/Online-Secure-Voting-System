@@ -25,7 +25,12 @@ SECRET_KEY = 'django-insecure-p%h26gyfj#(h=yg%1*&vpol*iyk1zbv$nn-h9#+v=@^2^4%j(7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'online-secure-voting-system.onrender.com',
+    '.onrender.com',
+]
 
 
 # Application definition
